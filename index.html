@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVG Viewer & Mixer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/paper.js/0.12.17/paper-full.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar glass-panel">
+            <div class="sidebar-header">
+                <h1>SVG Studio</h1>
+                <p class="subtitle">Reference & Viewer</p>
+            </div>
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Search files..." class="glass-input" autocomplete="off">
+                <div class="paste-svg-panel">
+                    <input type="text" id="pasteSvgName" placeholder="Optional name (e.g. custom.svg)" class="glass-input" autocomplete="off">
+                    <textarea id="pasteSvgInput" class="glass-input paste-svg-input" placeholder="Paste SVG markup here..."></textarea>
+                    <button class="glass-btn" id="btnAddSvgFromPaste">Add Pasted SVG</button>
+                    <div id="pasteSvgStatus" class="paste-status" aria-live="polite"></div>
+                </div>
+            </div>
+            <ul id="fileList" class="file-list">
+                <!-- File items will be injected here -->
+            </ul>
+        </aside>
+
+        <aside class="sidebar tools-panel glass-panel">
+            <div class="sidebar-header">
+                <h2>Measurements</h2>
+                <div class="unit-toggle" id="unitToggle">
+                    <button class="unit-btn active" data-unit="cm">cm</button>
+                    <button class="unit-btn" data-unit="in">in</button>
+                </div>
+            </div>
+            <div id="measurementsList" class="measurements-container">
+                <div class="empty-state">Select an SVG</div>
+            </div>
+        </aside>
+
+        <aside class="sidebar editor-panel glass-panel" id="editorPanel">
+            <div class="sidebar-header">
+                <h2>Editor</h2>
+                <div class="editor-toggle">
+                    <button class="glass-btn" id="btnEditMode">Edit Mode</button>
+                </div>
+            </div>
+            <div class="editor-toolbar" id="editorToolbar" style="display:none;">
+                <div class="toolbar-group">
+                    <button class="tool-btn active" id="btnSelect" title="Select (V)">Select</button>
+                    <button class="tool-btn" id="btnAnchor" title="Anchor (A)">Anchor</button>
+                </div>
+                <div class="toolbar-group">
+                    <button class="tool-btn active" id="btnGroupSelect" title="Group Selection">Group</button>
+                </div>
+                <div class="toolbar-group">
+                    <button class="tool-btn" id="btnSnap" title="Toggle Snap">Snap</button>
+                </div>
+                <div class="toolbar-group">
+                    <button class="tool-btn" id="btnUndo" title="Undo (Ctrl+Z)" disabled>↩</button>
+                    <button class="tool-btn" id="btnRedo" title="Redo (Ctrl+Shift+Z)" disabled>↪</button>
+                </div>
+                <div class="toolbar-group">
+                    <button class="tool-btn" id="btnReset" title="Reset Element">Reset</button>
+                </div>
+                <div class="toolbar-group">
+                    <button class="tool-btn primary" id="btnExport" title="Export SVG">Export</button>
+                </div>
+            </div>
+            <div id="editorInspector" class="measurements-container">
+                <div class="empty-state">Select an element to edit</div>
+            </div>
+        </aside>
+        
+        <main class="main-content glass-panel">
+            <div class="toolbar">
+                <h2 id="currentViewerTitle">No File Selected</h2>
+                <div class="actions">
+                    <button class="glass-btn primary" id="btnToggleLabels">Labels: Mixed</button>
+                    <button class="glass-btn primary" id="btnToggleBackground">Toggle Grid</button>
+                    <button class="glass-btn primary" id="btnToggleInvert">Invert Colors</button>
+                </div>
+            </div>
+            <div class="viewer-area has-grid" id="viewerArea">
+                <div class="empty-state" id="emptyState">
+                    Select an SVG from the sidebar to view it here.
+                </div>
+                <!-- SVG content will be injected here -->
+            </div>
+        </main>
+    </div>
+    <script src="editor-paper.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

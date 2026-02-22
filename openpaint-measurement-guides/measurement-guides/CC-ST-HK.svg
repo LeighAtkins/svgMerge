@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 25.4.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 350 300" style="enable-background:new 0 0 350 300;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:none;stroke:#505050;stroke-linecap:round;stroke-linejoin:round;}
+	.st1{fill:none;stroke:#505050;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}
+	.st2{fill:none;stroke:#505050;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2.009;}
+	.st3{fill:none;stroke:#CACAC8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;}
+	.st4{fill:none;stroke:#DD6767;stroke-width:2;stroke-miterlimit:10;}
+	.st5{fill:#DD6767;}
+	.st6{fill:#FFFFFF;stroke:#DF6868;stroke-width:2;stroke-miterlimit:10;}
+	.st7{fill:#647183;}
+	.st8{font-family:'ArialMT';}
+	.st9{font-size:12px;}
+	.st10{fill:none;stroke:#DF6868;stroke-width:2;stroke-miterlimit:10;}
+	.st11{fill:#FFFFFF;stroke:#DF6868;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;}
+	.st12{fill:none;stroke:#DF6868;stroke-width:2;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:10;}
+	.st13{fill:none;stroke:#DF6868;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;}
+</style>
+<g>
+	<line class="st0" x1="292.2" y1="204.6" x2="315.8" y2="180.8"/>
+	<line class="st0" x1="292.2" y1="207.2" x2="315.8" y2="183.5"/>
+	<path class="st1" d="M304.8,63.4c14.2,53.1,11.9,154.9,11.9,154.9c0,1.8-0.7,3.5-2,4.7l-19,18.9c-2.5,2.5-5.9,3.9-9.5,3.9H29.7
+		c-3.7,0-6.7-3-6.7-6.7c0,0-8.8-128.9,11.6-179.1c1.2-3.1,4.2-5.1,7.5-5.1l250.5,0.2 M292.6,55.2c9.7-0.2,10.5,2,10.8,3.4
+		c0.4,1.6,0.9,3.2,1.4,4.8"/>
+	<path class="st2" d="M303.6,196.7v0.7"/>
+	<line class="st2" x1="303.6" y1="200" x2="303.6" y2="233.7"/>
+	<line class="st2" x1="305.7" y1="194.2" x2="305.7" y2="194.8"/>
+	<line class="st2" x1="305.7" y1="197.4" x2="305.7" y2="231.2"/>
+	<path class="st3" d="M295.2,65.5c0,0-8.7,73.1-4.5,169.1"/>
+</g>
+<g id="mAcm">
+	<g>
+		<line class="st4" x1="296.6" y1="49.9" x2="40.5" y2="49.9"/>
+		<g>
+			<polygon class="st5" points="295.6,46.7 301.2,49.9 295.6,53.1 			"/>
+		</g>
+		<g>
+			<polygon class="st5" points="41.4,46.7 35.9,49.9 41.4,53.1 			"/>
+		</g>
+	</g>
+</g>
+<g id="mBcm">
+	<g>
+		<line class="st4" x1="287.5" y1="249.7" x2="27.4" y2="249.7"/>
+		<g>
+			<polygon class="st5" points="286.6,246.5 292.1,249.7 286.6,252.9 			"/>
+		</g>
+		<g>
+			<polygon class="st5" points="28.3,246.5 22.8,249.7 28.3,252.9 			"/>
+		</g>
+	</g>
+</g>
+<g id="mDcm">
+	<g>
+		<line class="st4" x1="316" y1="227.2" x2="297.8" y2="245.5"/>
+		<g>
+			<polygon class="st5" points="313.1,225.6 319.3,224 317.6,230.1 			"/>
+		</g>
+		<g>
+			<polygon class="st5" points="296.2,242.6 294.5,248.8 300.7,247.1 			"/>
+		</g>
+	</g>
+</g>
+<g id="mC1cm">
+	<g>
+		<line class="st4" x1="301.1" y1="61.2" x2="301.1" y2="230.4"/>
+		<g>
+			<polygon class="st5" points="297.9,62.1 301.1,56.6 304.3,62.1 			"/>
+		</g>
+		<g>
+			<polygon class="st5" points="297.9,229.4 301.1,235 304.3,229.4 			"/>
+		</g>
+	</g>
+</g>
+<g id="bDcm">
+	<rect x="283.3" y="257.4" class="st6" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 288.3439 269.5964)" class="st7 st8 st9">0000.00</text>
+	<line class="st10" x1="309.8" y1="256.4" x2="309.8" y2="233.7"/>
+</g>
+<g id="bAcm">
+	<rect x="84.2" y="41.6" class="st6" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 89.2702 53.849)" class="st7 st8 st9">0000.00</text>
+</g>
+<g id="bBcm">
+	<rect x="130.7" y="262.7" class="st6" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 135.7544 274.9648)" class="st7 st8 st9">0000.00</text>
+	<line class="st10" x1="157.2" y1="261.8" x2="157.2" y2="249.4"/>
+</g>
+<g id="bC1cm">
+	<rect x="226.7" y="114" class="st6" width="53.9" height="17"/>
+	<g>
+		<text transform="matrix(1 0 0 1 231.765 126.2219)" class="st7 st8 st9">0000.00</text>
+	</g>
+	<line class="st10" x1="300.2" y1="122.9" x2="280.4" y2="122.9"/>
+</g>
+<g id="cC1cm">
+	<circle class="st11" cx="268.6" cy="123" r="10"/>
+	<g>
+		<text transform="matrix(1 0 0 1 261.1959 127.142)" class="st7 st8 st9">C1</text>
+	</g>
+	<line class="st12" x1="300.4" y1="122.9" x2="278.8" y2="122.9"/>
+</g>
+<g id="cDcm">
+	<circle class="st11" cx="309.9" cy="266.2" r="10"/>
+	<g>
+		<text transform="matrix(1 0 0 1 305.7812 270.5083)" class="st7 st8 st9">D</text>
+	</g>
+	<line class="st13" x1="309.8" y1="233.7" x2="309.8" y2="256.1"/>
+</g>
+<g id="cBcm">
+	<circle class="st11" cx="157.3" cy="271.6" r="10"/>
+	<g>
+		<text transform="matrix(1 0 0 1 153.1917 275.8768)" class="st7 st8 st9">B</text>
+	</g>
+	<line class="st13" x1="157.2" y1="250.2" x2="157.2" y2="261.5"/>
+</g>
+<g id="cAcm">
+	<circle class="st11" cx="147.2" cy="32.2" r="10"/>
+	<g>
+		<text transform="matrix(1 0 0 1 143.0865 36.5084)" class="st7 st8 st9">A</text>
+	</g>
+	<line class="st13" x1="147.1" y1="42.6" x2="147.1" y2="49.4"/>
+</g>
+</svg>

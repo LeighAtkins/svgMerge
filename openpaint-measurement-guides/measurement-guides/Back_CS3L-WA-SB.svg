@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 21.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.2" baseProfile="tiny" id="Layer_3" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+	 x="0px" y="0px" viewBox="0 0 611.4 199.8" overflow="scroll" xml:space="preserve">
+<g>
+	
+		<polyline fill="none" stroke="#4F4F4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" points="
+		40.9,169.7 43.1,191.1 63.7,191.1 66,169.7 	"/>
+	
+		<polyline fill="none" stroke="#4F4F4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" points="
+		63.7,191.1 69.6,186.7 71.9,169.7 	"/>
+	
+		<polyline fill="none" stroke="#4F4F4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" points="
+		568.5,169.7 566.3,191.1 545.7,191.1 543.4,169.7 	"/>
+	
+		<polyline fill="none" stroke="#4F4F4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" points="
+		545.7,191.1 539.8,186.7 537.5,169.7 	"/>
+	
+		<polygon fill="none" stroke="#4F4F4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" points="
+		597.7,39.1 578.7,170.1 30.7,170.1 11.7,39.1 	"/>
+</g>
+<g id="mL1cm">
+	<g>
+		<polyline fill="none" stroke="#DF6868" stroke-width="2" stroke-miterlimit="10" points="14.7,38.9 27.2,38.9 584.7,38.9 
+			597.2,38.9 		"/>
+		<polygon fill="#DF6868" points="592.9,41.4 599.6,38.9 592.9,36.4 		"/>
+		<polygon fill="#DF6868" points="19,36.4 12.3,38.9 19,41.4 		"/>
+	</g>
+</g>
+<g id="mL2cm">
+	<g>
+		<polyline fill="none" stroke="#DF6868" stroke-width="2" stroke-miterlimit="10" points="32.2,170.5 43.5,170.5 566.9,170.5 
+			578.1,170.5 		"/>
+		<polygon fill="#DF6868" points="574.3,173 580.3,170.5 574.3,168 		"/>
+		<polygon fill="#DF6868" points="36.1,168 30.1,170.5 36.1,173 		"/>
+	</g>
+</g>
+<g id="mJ1cm">
+	<polyline fill="none" stroke="#DF6868" stroke-width="2" stroke-miterlimit="10" points="312.2,167.3 312.2,155.5 312.2,60.4 
+		312.2,41.6 	"/>
+	<polygon fill="#DF6868" points="314.7,45.7 312.2,39.4 309.7,45.7 	"/>
+	<polygon fill="#DF6868" points="309.7,163.2 312.2,169.5 314.7,163.2 	"/>
+</g>
+<g id="bL1cm">
+	<rect x="246.8" y="10.7" fill="#FFFFFF" stroke="#DF6868" stroke-width="2" stroke-miterlimit="10" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 251.9351 22.9194)" fill="#626F81" font-family="Helvetica, sans-serif" font-size="12px">0000.00</text>
+	<line fill="none" stroke="#DF6868" stroke-width="2" stroke-miterlimit="10" x1="270.1" y1="38.8" x2="270.1" y2="27.7"/>
+</g>
+<g id="bL2cm">
+	<rect x="246.8" y="161.9" fill="#FFFFFF" stroke="#DF6868" stroke-width="2" stroke-miterlimit="10" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 251.9351 174.1956)" fill="#626F81" font-family="Helvetica, sans-serif" font-size="12px">0000.00</text>
+</g>
+<g id="bJ1cm">
+	<rect x="246.8" y="104.4" fill="#FFFFFF" stroke="#DF6868" stroke-width="2" stroke-miterlimit="10" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 251.9351 116.6555)" fill="#626F81" font-family="Helvetica, sans-serif" font-size="12px">0000.00</text>
+	<line fill="none" stroke="#DF6868" stroke-width="2" stroke-miterlimit="10" x1="312.2" y1="113.3" x2="300.6" y2="113.3"/>
+</g>
+<g id="cL1cm">
+	
+		<circle fill="#FFFFFF" stroke="#DF6868" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" cx="269.8" cy="18.7" r="10"/>
+	<text transform="matrix(1 0 0 1 263.7768 22.9712)" fill="#626F81" font-family="CoreSansDS35Regular, sans-serif" font-size="12px">L1</text>
+	
+		<line fill="none" stroke="#DF6868" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" x1="269.7" y1="29.8" x2="269.7" y2="38.6"/>
+</g>
+<g id="cL2cm">
+	
+		<circle fill="#FFFFFF" stroke="#DF6868" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" cx="269.7" cy="152.4" r="10"/>
+	<text transform="matrix(1 0 0 1 263.6358 156.6891)" fill="#626F81" font-family="CoreSansDS35Regular, sans-serif" font-size="12px">L2</text>
+	
+		<line fill="none" stroke="#DF6868" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" x1="269.7" y1="163.2" x2="269.7" y2="170"/>
+</g>
+<g id="cJ1cm">
+	
+		<circle fill="#FFFFFF" stroke="#DF6868" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-miterlimit="10" cx="312.2" cy="113.3" r="10"/>
+	<text transform="matrix(1 0 0 1 306.0584 117.0359)" fill="#626F81" font-family="CoreSansDS35Regular, sans-serif" font-size="12px">J1</text>
+</g>
+</svg>

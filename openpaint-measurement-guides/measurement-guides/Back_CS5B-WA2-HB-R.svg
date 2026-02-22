@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 25.0.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 389.2 313" style="enable-background:new 0 0 389.2 313;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:none;stroke:#4F4F4F;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+	.st1{fill:none;stroke:#52CFBD;stroke-width:2.2;stroke-miterlimit:10;}
+	.st2{fill:#52CFBD;}
+	.st3{fill:#FFFFFF;}
+	.st4{fill:#617082;}
+	.st5{font-family:'CoreSansDS35Regular';}
+	.st6{font-size:13.2px;}
+	.st7{fill:#FFFFFF;stroke:#52CFBD;stroke-width:2.2;stroke-miterlimit:10;}
+	.st8{fill:#626F81;}
+	.st9{font-family:'Helvetica','sans-serif';}
+	.st10{font-size:12px;}
+	.st11{fill:#FFFFFF;stroke:#DF6868;stroke-width:2;stroke-miterlimit:10;}
+	.st12{fill:none;stroke:#DF6868;stroke-width:2;stroke-miterlimit:10;}
+	.st13{fill:none;stroke:#DE6969;stroke-width:2.2;stroke-miterlimit:10;}
+	.st14{fill:#DE6969;}
+	.st15{fill:none;stroke:#DE6969;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;}
+</style>
+<path class="st0" d="M213.2,141.2l0.1,123.4V277l-21.4,12.3V277 M191.9,128.8l-5.4,21.7 M65.3,166.8L10,134.9V85.7L106.3,30
+	l128.3,74.1 M191.9,178.2v98.8 M65.3,105.1v98.8 M31.5,159.8l-21.4-12.4V135 M42.2,153.5l-10.7,6.2v-12.4 M86.7,228.8l-21.4-12.4
+	v-12.4 M97.4,222.5l-10.7,6.2v-12.4 M191.8,289.4l-21.4-12.3v-12.4 M298.8,227.6l-10.7-6.2 M320.2,202.9v12.4l-21.4,12.3v-12.3
+	 M191.9,277L65.4,204 M298.8,67l21.4,12.4 M298.8,67l-106.9,61.7l21.3,12.4l107-61.8v123.5l-128.3,74.1 M10.1,85.6l55.2,31.9
+	 M213.1,165.8l-126.3-73l-21.5,12.3l126.5,73.1L213.1,165.8z"/>
+<g id="mL1cm">
+	<line class="st1" x1="216" y1="139.6" x2="314.5" y2="82.7"/>
+	<polygon class="st2" points="220.5,141.6 212.8,141.6 216.6,134.9 	"/>
+	<polygon class="st2" points="315.5,86.6 319.3,80 311.6,80 	"/>
+</g>
+<g id="cL1cm">
+	<g>
+		<path class="st3" d="M254.5,107.5c6.1,0,11,4.9,11,11s-4.9,11-11,11s-11-4.9-11-11S248.5,107.5,254.5,107.5"/>
+		<circle class="st1" cx="254.5" cy="118.5" r="11"/>
+	</g>
+	<text transform="matrix(1 0 0 1 247.7498 122.6013)" class="st4 st5 st6">L1</text>
+</g>
+<g id="bL1cm">
+	<rect x="284.9" y="60.7" class="st7" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 290.0123 73.0021)" class="st8 st9 st10">0000.00</text>
+	<g>
+		<polyline class="st1" points="284.2,69.2 273.4,69.2 273.4,105.6 		"/>
+	</g>
+</g>
+<g id="bL2cm">
+	<rect x="325.3" y="110.5" class="st7" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 330.4449 122.8237)" class="st8 st9 st10">0000.00</text>
+	<g>
+		<line class="st1" x1="325.3" y1="119" x2="294.3" y2="119"/>
+	</g>
+</g>
+<g id="mL2cm">
+	<line class="st1" x1="196.6" y1="175.2" x2="315.3" y2="106.6"/>
+	<polygon class="st2" points="199.5,178 191.8,178 195.6,171.3 	"/>
+	<polygon class="st2" points="316.3,110.5 320.1,103.9 312.4,103.9 	"/>
+</g>
+<g id="bJ1cm">
+	<rect x="325.3" y="170.3" class="st11" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 330.4118 182.6155)" class="st8 st9 st10">0000.00</text>
+	<g>
+		<line class="st12" x1="324.6" y1="178.8" x2="278.9" y2="178.8"/>
+	</g>
+</g>
+<g id="mJ1cm">
+	<line class="st13" x1="278.6" y1="110.1" x2="278.6" y2="219.6"/>
+	<polygon class="st14" points="274.8,111.2 278.6,104.5 282.4,111.2 	"/>
+	<polygon class="st14" points="274.8,218.5 278.6,225.1 282.4,218.5 	"/>
+</g>
+<g id="cJ1cm">
+	<g>
+		<path class="st3" d="M278.6,168.3c6.1,0,11,4.9,11,11s-4.9,11-11,11s-11-4.9-11-11S272.5,168.3,278.6,168.3"/>
+		<circle class="st15" cx="278.6" cy="179.3" r="11"/>
+	</g>
+	<text transform="matrix(1 0 0 1 271.7983 183.3828)" class="st4 st5 st6">J1</text>
+</g>
+<g id="cL2cm">
+	<g>
+		<path class="st3" d="M254.5,132.2c6.1,0,11,4.9,11,11s-4.9,11-11,11s-11-4.9-11-11S248.5,132.2,254.5,132.2"/>
+		<circle class="st1" cx="254.5" cy="143.2" r="11"/>
+	</g>
+	<text transform="matrix(1 0 0 1 247.7474 147.3267)" class="st4 st5 st6">L2</text>
+</g>
+<g id="bL3cm">
+	<rect x="325.3" y="209.8" class="st7" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 330.4449 222.0232)" class="st8 st9 st10">0000.00</text>
+	<g>
+		<line class="st1" x1="325.3" y1="218.2" x2="294.3" y2="218.2"/>
+	</g>
+</g>
+<g id="mL3cm">
+	<line class="st1" x1="196.6" y1="274.2" x2="315.3" y2="205.6"/>
+	<polygon class="st2" points="199.5,277 191.8,277 195.6,270.4 	"/>
+	<polygon class="st2" points="316.3,209.5 320.1,202.9 312.4,202.9 	"/>
+</g>
+<g id="cL3cm">
+	<g>
+		<path class="st3" d="M254.5,228.4c6.1,0,11,4.9,11,11s-4.9,11-11,11s-11-4.9-11-11C243.5,233.3,248.5,228.4,254.5,228.4"/>
+		<circle class="st1" cx="254.5" cy="239.4" r="11"/>
+	</g>
+	<text transform="matrix(1 0 0 1 247.7474 243.5235)" class="st4 st5 st6">L3</text>
+</g>
+</svg>

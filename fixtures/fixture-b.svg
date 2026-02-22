@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+  <defs>
+    <linearGradient id="grad1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .st0{fill:none;stroke:#b91c1c;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+    .st1{fill:url(#grad1);stroke:#1e3a8a;stroke-width:2}
+  </style>
+  <rect class="st1" x="30" y="30" width="140" height="60" rx="6"/>
+  <polyline class="st0" points="20,20 80,80 20,140"/>
+  <line class="st0" x1="150" y1="120" x2="220" y2="40"/>
+  <circle class="st1" cx="200" cy="110" r="18"/>
+</svg>

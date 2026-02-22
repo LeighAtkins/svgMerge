@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+  <style>
+    .st0{fill:none;stroke:#2b8a3e;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+    .st1{fill:#e6f7ea;stroke:#14532d;stroke-width:2}
+  </style>
+  <rect class="st1" x="20" y="20" width="110" height="70" rx="10"/>
+  <polyline class="st0" points="150,25 210,80 150,135"/>
+  <line class="st0" x1="20" y1="130" x2="120" y2="130"/>
+  <circle class="st1" cx="190" cy="80" r="20"/>
+</svg>

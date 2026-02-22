@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 25.4.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_3" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 321.3 237" style="enable-background:new 0 0 321.3 237;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:#FFFFFF;stroke:#DF6868;stroke-width:2;stroke-miterlimit:10;}
+	.st1{fill:#626F81;}
+	.st2{font-family:'ArialMT';}
+	.st3{font-size:12px;}
+	.st4{fill:none;stroke:#DF6868;stroke-width:2;stroke-miterlimit:10;}
+	.st5{fill:#617082;}
+	.st6{font-size:11.9206px;}
+	.st7{fill:#DE6969;}
+	.st8{fill:none;stroke:#4F4F4F;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;}
+	.st9{fill:none;stroke:#4F4F4F;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;}
+	.st10{fill:none;stroke:#4F4F4F;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;stroke-dasharray:1.109,2.085;}
+	.st11{font-size:12.1146px;}
+</style>
+<g id="bDcm">
+	<rect x="6.6" y="6" class="st0" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 12.1039 18.306)" class="st1 st2 st3">0000.00</text>
+	<line class="st4" x1="53.6" y1="42.6" x2="53.6" y2="23"/>
+</g>
+<g id="cDcm">
+	<g>
+		<path class="st0" d="M63.8,14.3c0,5.7-4.6,10.3-10.3,10.3S43.2,20,43.2,14.3S47.8,4,53.5,4C59.2,4.1,63.8,8.7,63.8,14.3z
+			 M53.5,24.6v18"/>
+	</g>
+	<text transform="matrix(1 0 0 1 50.0223 18.0013)" class="st5 st2 st6">D</text>
+</g>
+<g id="mDcm">
+	<polyline class="st4" points="45.1,51.1 46.4,49.8 63.7,32.5 65,31.2 	"/>
+	<polygon class="st7" points="65.2,35.7 67.1,29.1 60.5,31 	"/>
+	<polygon class="st7" points="43.7,47.8 41.8,54.4 48.4,52.5 	"/>
+</g>
+<g>
+	<path class="st8" d="M47.9,56.6l24.8-24.9h200.7v156.6L248.6,213 M248.6,213H47.9V56.6h200.7V213z"/>
+	<line class="st8" x1="248.9" y1="55.4" x2="272.5" y2="31.7"/>
+	<path class="st9" d="M248.9,174.6l23.5-23.7 M248.9,171.9l23.5-23.7"/>
+	<line class="st10" x1="260.4" y1="164.1" x2="260.4" y2="164.7"/>
+	<line class="st10" x1="260.4" y1="167.3" x2="260.4" y2="200.9"/>
+	<path class="st10" d="M262.4,161.5v0.7"/>
+	<line class="st10" x1="262.4" y1="164.8" x2="262.4" y2="198.4"/>
+</g>
+<g id="bCcm">
+	<rect x="122.8" y="121.6" class="st0" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 128.2438 133.9075)" class="st1 st2 st3">0000.00</text>
+	<line class="st4" x1="109.2" y1="130.1" x2="122.8" y2="130.1"/>
+</g>
+<g id="bBcm">
+	<rect x="119.8" y="216" class="st0" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 125.2699 228.2953)" class="st1 st2 st3">0000.00</text>
+	<line class="st4" x1="146.9" y1="216" x2="146.9" y2="202.9"/>
+</g>
+<g id="bAcm">
+	<rect x="120.2" y="34.5" class="st0" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 125.6684 46.7855)" class="st1 st2 st3">0000.00</text>
+	<line class="st4" x1="147.3" y1="65.6" x2="147.3" y2="51.5"/>
+</g>
+<g id="cAcm">
+	<g>
+		<path class="st0" d="M157.5,43.2c0,5.8-4.7,10.4-10.4,10.4c-5.8,0-10.4-4.7-10.4-10.4c0-5.8,4.7-10.4,10.4-10.4
+			C152.9,32.8,157.5,37.4,157.5,43.2z M147.1,53.6v11.9"/>
+	</g>
+	<text transform="matrix(1 0 0 1 143.6575 46.9486)" class="st5 st2 st11">A</text>
+</g>
+<g id="cBcm">
+	<g>
+		<path class="st0" d="M136.2,223.8c0-5.8,4.7-10.4,10.4-10.4c5.8,0,10.4,4.7,10.4,10.4c0,5.8-4.7,10.4-10.4,10.4
+			S136.2,229.5,136.2,223.8z M146.6,213.3v-11.9"/>
+	</g>
+	<text transform="matrix(1 0 0 1 143.1325 227.5013)" class="st5 st2 st11">B</text>
+</g>
+<g id="cCcm">
+	<g>
+		<path class="st0" d="M138.7,140.6c-5.8,0-10.4-4.7-10.4-10.4c0-5.8,4.7-10.4,10.4-10.4c5.8,0,10.4,4.7,10.4,10.4
+			C149.1,135.9,144.5,140.6,138.7,140.6z M128.3,130.1H110"/>
+	</g>
+	<text transform="matrix(1 0 0 1 135.1693 133.8723)" class="st5 st2 st11">C</text>
+</g>
+<g id="mAcm">
+	<polyline class="st4" points="245.2,65.5 213.2,65.5 81,65.5 50,65.5 	"/>
+	<polygon class="st7" points="53.9,62.2 47.9,65.5 53.9,68.9 	"/>
+	<polygon class="st7" points="242.2,68.9 248.2,65.5 242.2,62.2 	"/>
+</g>
+<g id="mBcm">
+	<polyline class="st4" points="245.8,202.4 159.4,202.4 81.9,202.4 50.5,202.4 	"/>
+	<polygon class="st7" points="54.4,199.1 48.3,202.4 54.4,205.8 	"/>
+	<polygon class="st7" points="242.8,205.8 248.8,202.4 242.8,199.1 	"/>
+</g>
+<g id="mCcm">
+	<polyline class="st4" points="109.2,209.1 109.2,199.1 109.2,70.3 109.2,60.3 	"/>
+	<polygon class="st7" points="112.5,63.3 109.2,57.3 105.8,63.3 	"/>
+	<polygon class="st7" points="105.8,205.2 109.2,211.2 112.5,205.2 	"/>
+</g>
+</svg>
