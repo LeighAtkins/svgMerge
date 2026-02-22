@@ -4,3 +4,30 @@ __pycache__/
 *.pyo
 *.swp
 .DS_Store
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Logs / runtime artifacts
+*.log
+*.pid
+*.seed
+
+# Python tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# JavaScript tooling
+node_modules/
+dist/
+coverage/
+
+# Editor / OS
+.idea/
+.vscode/
+Thumbs.db
