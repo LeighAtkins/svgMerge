@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 26.3.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 599.3 414.4" style="enable-background:new 0 0 599.3 414.4;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:none;stroke:#4F4F4F;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+	.st1{fill:none;stroke:#52CFBD;stroke-width:2.2;stroke-miterlimit:10;}
+	.st2{fill:#52CFBD;}
+	.st3{fill:#FFFFFF;stroke:#52CFBD;stroke-width:2.2;stroke-miterlimit:10;}
+	.st4{fill:#626F81;}
+	.st5{font-family:'ArialMT';}
+	.st6{font-size:12px;}
+	.st7{fill:#FFFFFF;}
+	.st8{fill:#617082;}
+	.st9{font-size:13.2px;}
+	.st10{fill:#FFFFFF;stroke:#DF6868;stroke-width:2;stroke-miterlimit:10;}
+	.st11{font-size:12.3327px;}
+	.st12{fill:none;stroke:#DF6868;stroke-width:2;stroke-miterlimit:10;}
+	.st13{fill:none;stroke:#DE6969;stroke-width:2.2;stroke-miterlimit:10;}
+	.st14{fill:#DE6969;}
+	.st15{fill:none;stroke:#DE6969;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;}
+	.st16{font-size:13.566px;}
+	.st17{fill:#FFFFFF;stroke:#52CFBD;stroke-width:2;stroke-miterlimit:10;}
+	.st18{fill:none;stroke:#52CFBD;stroke-width:2;stroke-miterlimit:10;}
+	.st19{fill:none;stroke:#52CFBD;stroke-width:2;stroke-miterlimit:10.0002;}
+	.st20{fill:none;stroke:#A6A6A6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:5,5;}
+</style>
+<g>
+	<path class="st0" d="M173,195l-37.6,21.7 M285.7,303.6v10.8L267,325.2 M267,314.4v10.8l-9.4-5.4 M191.7,357.9v10.8L173,379.5
+		 M173.1,368.5v10.8l-18.8-10.8v-10.8 M88.3,319.8l-9.4,5.4 M79,314.3v10.8l-18.8-10.8v-10.8 M285.8,303.5L173,368.6 M173,368.6
+		l-94.1-54.3 M78.9,314.4l-18.7-10.8V195.1 M173,368.7V260.2"/>
+	<g>
+		<polyline class="st0" points="511.6,65 172.9,260.2 60.2,195.1 78.9,184.2 173.1,238.5 493.2,53.9 		"/>
+		<line class="st0" x1="530.6" y1="75.7" x2="530.6" y2="162.4"/>
+		<path class="st0" d="M285.5,303.3"/>
+		<line class="st0" x1="399.4" y1="21.6" x2="474.2" y2="64.7"/>
+		<polyline class="st0" points="418.1,10.8 530.9,75.7 511.6,86.6 		"/>
+		<line class="st0" x1="511.8" y1="184" x2="502.4" y2="178.6"/>
+		<polyline class="st0" points="530.6,162.4 530.6,173.2 511.8,184 511.8,173.2 		"/>
+		<line class="st0" x1="399.3" y1="65" x2="173.5" y2="194.9"/>
+		<line class="st0" x1="286.2" y1="303.3" x2="511.8" y2="173.2"/>
+		<polyline class="st0" points="418.1,10.8 399.4,21.6 399.3,65 		"/>
+		<line class="st0" x1="399.3" y1="65" x2="436.2" y2="86.4"/>
+		<path class="st0" d="M286.2,314.1"/>
+		<polyline class="st0" points="304.8,292.5 304.8,303.3 286.2,314.1 286.2,303.3 		"/>
+		<polyline class="st0" points="530.6,162.4 511.8,173.2 511.6,65 		"/>
+	</g>
+</g>
+<g id="mL1cm">
+	<line class="st1" x1="177.9" y1="257.5" x2="506.5" y2="68.2"/>
+	<polygon class="st2" points="181.6,260.2 173.9,260.2 177.7,253.5 	"/>
+	<polygon class="st2" points="507.5,72.1 511.3,65.5 503.6,65.5 	"/>
+</g>
+<g id="bL1cm">
+	<rect x="336.7" y="107.5" class="st3" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 342.7868 119.6595)" class="st4 st5 st6">0000.00</text>
+	<line class="st1" x1="363.7" y1="153.7" x2="363.7" y2="124.5"/>
+</g>
+<g id="cL1cm">
+	<g>
+		<path class="st7" d="M363.7,139.8c6.1,0,11,4.9,11,11s-4.9,11-11,11s-11-4.9-11-11S357.7,139.8,363.7,139.8"/>
+		<circle class="st1" cx="363.7" cy="150.8" r="11"/>
+	</g>
+	<text transform="matrix(1 0 0 1 357.5774 155.8487)" class="st8 st5 st9">L1</text>
+</g>
+<g id="bL2cm">
+	<rect x="337.8" y="193.4" class="st3" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 341.6364 205.6274)" class="st4 st5 st6">0000.00</text>
+	<line class="st1" x1="364.8" y1="170.8" x2="364.8" y2="192.5"/>
+</g>
+<g id="mL2cm">
+	<line class="st1" x1="178.7" y1="279.3" x2="526.5" y2="78.6"/>
+	<polygon class="st2" points="181.6,282.1 173.9,282.1 177.7,275.4 	"/>
+	<polygon class="st2" points="527.5,82.5 531.3,75.9 523.6,75.9 	"/>
+</g>
+<g id="bJ1cm">
+	<rect x="80.8" y="255.1" class="st10" width="53.5" height="17.5"/>
+	<text transform="matrix(0.9652 0 0 1 86.0518 267.7246)" class="st4 st5 st11">0000.00</text>
+	<g>
+		<line class="st12" x1="80.1" y1="263.8" x2="58.7" y2="263.8"/>
+	</g>
+</g>
+<g id="mJ1cm">
+	<line class="st13" x1="59.7" y1="201.6" x2="59.7" y2="297.6"/>
+	<polygon class="st14" points="55.9,202.7 59.7,195.8 63.5,202.7 	"/>
+	<polygon class="st14" points="55.9,296.5 59.7,303.3 63.5,296.5 	"/>
+</g>
+<g id="cJ1cm">
+	<g>
+		<path class="st7" d="M59.7,249c6.1,0,10.9,5,10.9,11.3c0,6.3-4.9,11.3-10.9,11.3c-6.1,0-10.9-5-10.9-11.3
+			C48.8,254.1,53.7,249,59.7,249"/>
+		<ellipse class="st15" cx="59.7" cy="260.3" rx="10.9" ry="11.3"/>
+	</g>
+	<text transform="matrix(0.9652 0 0 1 52.6836 264.5137)" class="st8 st5 st16">J1</text>
+</g>
+<g id="bJ2cm">
+	<rect x="147.1" y="386.3" class="st10" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 152.3616 398.5931)" class="st4 st5 st6">0000.00</text>
+	<polyline class="st12" points="165.5,386.7 165.5,351 173.9,351 	"/>
+</g>
+<g id="mJ2cm">
+	<line class="st13" x1="173.5" y1="266" x2="173.5" y2="359.5"/>
+	<polygon class="st14" points="169.7,267.1 173.5,260.4 177.3,267.1 	"/>
+	<polygon class="st14" points="169.7,358.4 173.5,365 177.3,358.4 	"/>
+</g>
+<g id="cJ2cm">
+	<g>
+		<path class="st7" d="M173.5,312.2c6.1,0,11,4.9,11,11s-4.9,11-11,11s-11-4.9-11-11S167.4,312.2,173.5,312.2"/>
+		<circle class="st15" cx="173.5" cy="323.2" r="11"/>
+	</g>
+	<text transform="matrix(1 0 0 1 166.2154 327.2473)" class="st8 st5 st9">J2</text>
+</g>
+<g id="cL2cm">
+	<g>
+		<path class="st7" d="M363.9,162.1c6.1,0,11,4.9,11,11s-4.9,11-11,11s-11-4.9-11-11S357.9,162.1,363.9,162.1"/>
+		<circle class="st1" cx="363.9" cy="173.1" r="11"/>
+	</g>
+	<text transform="matrix(1 0 0 1 356.427 178.1345)" class="st8 st5 st9">L2</text>
+</g>
+<g id="bL5cm">
+	<rect x="337.8" y="279.4" class="st3" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 341.6364 291.7117)" class="st4 st5 st6">0000.00</text>
+	<line class="st1" x1="364.8" y1="256.8" x2="364.8" y2="278.5"/>
+</g>
+<g id="mL5cm">
+	<line class="st1" x1="178.1" y1="365.7" x2="526.5" y2="164.7"/>
+	<polygon class="st2" points="181,368.5 173.3,368.5 177.1,361.8 	"/>
+	<polygon class="st2" points="527.5,168.6 531.3,162 523.6,162 	"/>
+</g>
+<g id="cL5cm">
+	<g>
+		<path class="st7" d="M363.9,248.1c6.1,0,11,4.9,11,11s-4.9,11-11,11s-11-4.9-11-11S357.9,248.1,363.9,248.1"/>
+		<circle class="st1" cx="363.9" cy="259.1" r="11"/>
+	</g>
+	<text transform="matrix(1 0 0 1 357.427 263.2188)" class="st8 st5 st9">L5</text>
+</g>
+<g id="bL3cm_00000001639921275682959680000017486287544383296643_">
+	<rect x="11" y="158.3" class="st17" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 16.2615 170.5247)" class="st4 st5 st6">0000.00</text>
+	<polyline class="st18" points="64.9,166.8 72.5,166.8 72.5,201.5 	"/>
+</g>
+<g id="bL4cm">
+	<rect x="49.8" y="348.5" class="st17" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 55.0616 360.8208)" class="st4 st5 st6">0000.00</text>
+	<line class="st18" x1="113.5" y1="338.8" x2="103.7" y2="348.5"/>
+</g>
+<g id="mL4cm">
+	<line class="st18" x1="168.7" y1="366.2" x2="65.1" y2="306.6"/>
+	<polygon class="st2" points="64.2,310.1 60.7,304.1 67.7,304.1 	"/>
+	<polygon class="st2" points="166,368.8 173,368.8 169.5,362.8 	"/>
+</g>
+<g id="cL4cm">
+	<path class="st7" d="M114.2,323.4c5.6,0,10,4.4,10,10c0,5.5-4.5,10-10,10s-10-4.5-10-10S108.7,323.4,114.2,323.4"/>
+	<ellipse class="st19" cx="114.2" cy="333.3" rx="10" ry="10"/>
+	<text transform="matrix(1 0 0 1 108.0204 337.058)" class="st8 st5 st6">L4</text>
+</g>
+<g id="mL3cm_00000089556753175565258050000015124402427154557107_">
+	<line class="st18" x1="168.7" y1="257.9" x2="65.3" y2="198.2"/>
+	<polygon class="st2" points="64.4,201.8 60.9,195.8 67.9,195.8 	"/>
+	<polygon class="st2" points="166,260.4 173,260.4 169.5,254.4 	"/>
+</g>
+<g id="cL3cm_00000139262525627219906020000012276267642462465722_">
+	<path class="st7" d="M114.2,214.7c5.6,0,10,4.4,10,10c0,5.5-4.5,10-10,10s-10-4.5-10-10S108.7,214.7,114.2,214.7"/>
+	<ellipse class="st19" cx="114.2" cy="224.5" rx="10" ry="10"/>
+	<text transform="matrix(1 0 0 1 108.0204 228.3062)" class="st8 st5 st6">L3</text>
+</g>
+<polyline class="st20" points="78.8,186.5 107.9,234.7 193.8,288.9 171.6,243.2 "/>
+</svg>

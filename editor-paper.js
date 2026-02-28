@@ -17,6 +17,7 @@ const ENDPOINT_HIT_RADIUS = 18;
         currentFile: null,
         active: false,
         overlayOnly: true,
+        showTagOverlays: false,
 
         state: {
             mode: 'select',
@@ -28,10 +29,13 @@ const ENDPOINT_HIT_RADIUS = 18;
             isDragging: false,
             dragStartSvg: null,
             startTransform: '',
+            linkedMoves: [],
+            connectorSession: null,
             endpointEdit: null,
             lastHitType: null,
             history: [],
-            historyIndex: -1
+            historyIndex: -1,
+            tagSelection: new Set()  // Set of elements selected for tagging
         },
 
         handlersBound: false,
@@ -108,6 +112,9 @@ const ENDPOINT_HIT_RADIUS = 18;
                 } else if (key === 'y' && (e.ctrlKey || e.metaKey)) {
                     e.preventDefault();
                     this.redo();
+                } else if (key === 't' && !e.ctrlKey && !e.metaKey) {
+                    this.setMode('tag');
+                    window.dispatchEvent(new CustomEvent('editor:modeChanged', { detail: { mode: 'tag' } }));
                 } else if (key === 'arrowup') {
                     e.preventDefault();
                     this.nudge(0, e.shiftKey ? -10 : -1);
@@ -183,6 +190,53 @@ const ENDPOINT_HIT_RADIUS = 18;
 
             e.preventDefault();
 
+            if (this.state.mode === 'tag') {
+                const hitNode = this.pickFromPoint(e.clientX, e.clientY);
+                if (!hitNode) {
+                    // Click on empty space: clear tag selection only if not holding shift
+                    if (!e.shiftKey) {
+                        this.clearTagHighlights();
+                        this.state.tagSelection.clear();
+                        this.deselect();
+                        window.dispatchEvent(new CustomEvent('editor:tagSelectionChanged', {
+                            detail: { editorIds: [], file: this.currentFile }
+                        }));
+                    }
+                    return;
+                }
+
+                // Resolve to leaf element (individual path/line/polyline)
+                const leaf = hitNode;
+                const editorId = this.getEditorId(leaf);
+
+                if (e.shiftKey) {
+                    // Toggle in multi-selection
+                    if (this.state.tagSelection.has(leaf)) {
+                        this.state.tagSelection.delete(leaf);
+                        this.removeTagHighlight(leaf);
+                    } else {
+                        this.state.tagSelection.add(leaf);
+                        this.applyTagHighlight(leaf);
+                    }
+                } else {
+                    // Replace selection
+                    this.clearTagHighlights();
+                    this.state.tagSelection.clear();
+                    this.state.tagSelection.add(leaf);
+                    this.applyTagHighlight(leaf);
+                }
+
+                this.selectElement(leaf, leaf);
+                this.drawSelectionOverlay();
+
+                // Send all selected editor IDs
+                const editorIds = Array.from(this.state.tagSelection).map(el => this.getEditorId(el));
+                window.dispatchEvent(new CustomEvent('editor:tagSelectionChanged', {
+                    detail: { editorIds, file: this.currentFile }
+                }));
+                return;
+            }
+
             if (this.state.mode === 'anchor') {
                 const endpointEdit = this.tryStartEndpointEditAtPointer(e.clientX, e.clientY);
                 if (endpointEdit) {
@@ -210,6 +264,7 @@ const ENDPOINT_HIT_RADIUS = 18;
             const moveTarget = this.resolveSelectionTarget(hitNode);
             this.state.lastHitType = 'item';
             this.selectElement(moveTarget, hitNode);
+            this.bringMoveTargetToFront(moveTarget);
             this.state.isDragging = true;
             document.body.classList.add('editor-dragging');
 
@@ -225,8 +280,17 @@ const ENDPOINT_HIT_RADIUS = 18;
             }
 
             this.state.endpointEdit = null;
+            this.state.linkedMoves = [];
+            this.state.connectorSession = null;
             this.state.dragStartSvg = this.clientToSvgPoint(e.clientX, e.clientY);
             this.state.startTransform = moveTarget.getAttribute('transform') || '';
+            this.state.linkedMoves = this.resolveLinkedMoveNodes(moveTarget)
+                .filter((el) => el !== moveTarget)
+                .map((el) => ({
+                    element: el,
+                    startTransform: el.getAttribute('transform') || ''
+                }));
+            this.state.connectorSession = this.createConnectorSession(moveTarget);
             this.loggedMovePhase = false;
 
             console.groupCollapsed('[editor] down');
@@ -294,6 +358,10 @@ const ENDPOINT_HIT_RADIUS = 18;
             }
 
             this.applyDeltaTransform(this.state.selectedElement, this.state.startTransform, dx, dy);
+            this.state.linkedMoves.forEach((entry) => {
+                this.applyDeltaTransform(entry.element, entry.startTransform, dx, dy);
+            });
+            this.applyConnectorSession(this.state.connectorSession);
             this.drawSelectionOverlay();
 
             if (!this.loggedMovePhase) {
@@ -325,12 +393,34 @@ const ENDPOINT_HIT_RADIUS = 18;
             const before = this.state.startTransform;
             const after = el.getAttribute('transform') || '';
 
+            const transformChanges = [];
             if (before !== after) {
+                transformChanges.push({ element: el, before, after });
+            }
+
+            this.state.linkedMoves.forEach((entry) => {
+                if (!entry.element?.isConnected) return;
+                const linkedAfter = entry.element.getAttribute('transform') || '';
+                if (entry.startTransform !== linkedAfter) {
+                    transformChanges.push({
+                        element: entry.element,
+                        before: entry.startTransform,
+                        after: linkedAfter
+                    });
+                }
+            });
+
+            if (transformChanges.length === 1 && transformChanges[0].element === el) {
                 this.pushHistory({
                     type: 'transform',
                     element: el,
                     before,
                     after
+                });
+            } else if (transformChanges.length > 1) {
+                this.pushHistory({
+                    type: 'transformBatch',
+                    changes: transformChanges
                 });
             }
 
@@ -348,6 +438,8 @@ const ENDPOINT_HIT_RADIUS = 18;
             this.state.dragStartSvg = null;
             this.state.startTransform = '';
             this.state.endpointEdit = null;
+            this.state.linkedMoves = [];
+            this.state.connectorSession = null;
             document.body.classList.remove('editor-dragging');
         },
 
@@ -378,7 +470,67 @@ const ENDPOINT_HIT_RADIUS = 18;
 
             if (!nearest || nearest.dist > ENDPOINT_HIT_RADIUS) return null;
 
-            const followers = this.findEndpointFollowers(editableNode, nearest.x, nearest.y);
+            let forceTwoPoint = false;
+            let otherPoint = null;
+
+            if (tag === 'polyline') {
+                const pts = this.parsePointsAttr(editableNode.getAttribute('points'));
+                const straightPair = this.getPolylineStraightPair(pts, 1.25);
+                if (straightPair) {
+                    forceTwoPoint = pts.length > 2;
+                    const otherIdx = nearest.index === straightPair.i ? straightPair.j : straightPair.i;
+                    if (otherIdx >= 0 && otherIdx < pts.length) {
+                        otherPoint = { x: pts[otherIdx].x, y: pts[otherIdx].y };
+                    }
+                }
+            }
+
+            const startDirection = this.getEndpointDirection(editableNode, nearest.index, nearest.kind);
+            const followersByEndpoint = new Map();
+            const startEndpointsByIndex = new Map();
+            const startDirectionsByIndex = new Map();
+            const endpointKindByIndex = new Map();
+
+            endpoints.forEach((ep) => {
+                followersByEndpoint.set(ep.index, this.findEndpointFollowers(editableNode, ep.index, endpoints));
+                startEndpointsByIndex.set(ep.index, { x: ep.x, y: ep.y });
+                startDirectionsByIndex.set(ep.index, this.getEndpointDirection(editableNode, ep.index, ep.kind));
+                endpointKindByIndex.set(ep.index, ep.kind);
+            });
+
+            const followers = followersByEndpoint.get(nearest.index) || [];
+            console.groupCollapsed('[editor] endpoint followers');
+            console.log({
+                file: this.currentFile,
+                target: this.getNodeInfo(editableNode),
+                endpointKind: nearest.kind,
+                endpointIndex: nearest.index,
+                endpointPoint: { x: Number(nearest.x.toFixed(3)), y: Number(nearest.y.toFixed(3)) },
+                followerCount: followers.length,
+                followersByEndpoint: Array.from(followersByEndpoint.entries()).map(([idx, list]) => ({
+                    endpointIndex: idx,
+                    count: list.length,
+                    followers: list.map((f) => ({
+                        id: f.element.id || null,
+                        dataEditorId: f.element.getAttribute('data-editor-id') || null,
+                        className: f.element.getAttribute('class') || null,
+                        centerDist: Number(f.dist.toFixed(3)),
+                        vertexDist: Number(f.minVertexDist.toFixed(3)),
+                        tipIndex: f.tipIndex
+                    }))
+                })),
+                followers: followers.map((f) => ({
+                    id: f.element.id || null,
+                    dataEditorId: f.element.getAttribute('data-editor-id') || null,
+                    className: f.element.getAttribute('class') || null,
+                    centerDist: Number(f.dist.toFixed(3)),
+                    vertexDist: Number(f.minVertexDist.toFixed(3)),
+                    tipIndex: f.tipIndex,
+                    points: f.beforePoints.length
+                }))
+            });
+            console.groupEnd();
+
             return {
                 type: tag,
                 target: editableNode,
@@ -386,7 +538,14 @@ const ENDPOINT_HIT_RADIUS = 18;
                 endpointIndex: nearest.index,
                 startPoint: { x: nearest.x, y: nearest.y },
                 currentPoint: { x: nearest.x, y: nearest.y },
+                startDirection,
+                startEndpointsByIndex,
+                startDirectionsByIndex,
+                endpointKindByIndex,
+                followersByEndpoint,
                 beforeMain: this.getEditableAttributesSnapshot(editableNode),
+                forceTwoPoint,
+                otherPoint,
                 followers
             };
         },
@@ -451,6 +610,15 @@ const ENDPOINT_HIT_RADIUS = 18;
             if (tag === 'polyline') {
                 const pts = this.parsePointsAttr(el.getAttribute('points'));
                 if (pts.length < 2) return [];
+
+                const straightPair = this.getPolylineStraightPair(pts, 1.25);
+                if (straightPair) {
+                    return [
+                        { kind: 'start', index: straightPair.i, x: pts[straightPair.i].x, y: pts[straightPair.i].y },
+                        { kind: 'end', index: straightPair.j, x: pts[straightPair.j].x, y: pts[straightPair.j].y }
+                    ];
+                }
+
                 return [
                     { kind: 'start', index: 0, x: pts[0].x, y: pts[0].y },
                     { kind: 'end', index: pts.length - 1, x: pts[pts.length - 1].x, y: pts[pts.length - 1].y }
@@ -460,30 +628,282 @@ const ENDPOINT_HIT_RADIUS = 18;
             return [];
         },
 
-        findEndpointFollowers(target, endpointX, endpointY) {
+        getPolylineStraightPair(points, tolerance) {
+            const pair = this.getFarthestPointPair(points);
+            if (!pair) return null;
+            if (!this.pointsMostlyCollinear(points, pair.i, pair.j, tolerance)) return null;
+            return pair;
+        },
+
+        getFarthestPointPair(points) {
+            if (!points || points.length < 2) return null;
+
+            let best = { i: 0, j: 1, d2: -1 };
+            for (let i = 0; i < points.length; i += 1) {
+                for (let j = i + 1; j < points.length; j += 1) {
+                    const dx = points[i].x - points[j].x;
+                    const dy = points[i].y - points[j].y;
+                    const d2 = dx * dx + dy * dy;
+                    if (d2 > best.d2) {
+                        best = { i, j, d2 };
+                    }
+                }
+            }
+
+            return best;
+        },
+
+        pointsMostlyCollinear(points, idxA, idxB, tolerance) {
+            const a = points[idxA];
+            const b = points[idxB];
+            if (!a || !b) return false;
+
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const len = Math.sqrt(dx * dx + dy * dy);
+            if (len < 0.0001) return false;
+
+            for (let i = 0; i < points.length; i += 1) {
+                const p = points[i];
+                const area2 = Math.abs((p.x - a.x) * dy - (p.y - a.y) * dx);
+                const distance = area2 / len;
+                if (distance > tolerance) return false;
+            }
+
+            return true;
+        },
+
+        findEndpointFollowers(target, endpointIndex, endpoints) {
             const parent = target.parentElement;
             if (!parent) return [];
 
             const candidates = Array.from(parent.children).filter((child) => child.tagName?.toLowerCase() === 'polygon');
             if (!candidates.length) return [];
 
-            const ranked = candidates.map((poly) => {
+            const maxVertexDistance = 42;
+            const looseFallbackDistance = 100;
+
+            const candidateData = candidates.map((poly) => {
                 const pts = this.parsePointsAttr(poly.getAttribute('points'));
                 if (!pts.length) return null;
                 const center = pts.reduce((acc, p) => ({ x: acc.x + p.x, y: acc.y + p.y }), { x: 0, y: 0 });
                 center.x /= pts.length;
                 center.y /= pts.length;
-                const dx = center.x - endpointX;
-                const dy = center.y - endpointY;
                 return {
                     element: poly,
                     pointsBefore: poly.getAttribute('points') || '',
-                    dist: Math.sqrt(dx * dx + dy * dy)
+                    beforePoints: pts,
+                    center
                 };
-            }).filter(Boolean).sort((a, b) => a.dist - b.dist);
+            }).filter(Boolean);
 
-            if (!ranked.length || ranked[0].dist > 36) return [];
-            return [ranked[0]];
+            if (!candidateData.length) return [];
+
+            const endpointEntries = (endpoints || []).map((ep) => ({
+                endpointIndex: ep.index,
+                point: { x: ep.x, y: ep.y },
+                direction: this.getEndpointDirection(target, ep.index, ep.kind)
+            }));
+
+            const pairings = [];
+            endpointEntries.forEach((ep) => {
+                candidateData.forEach((cand, candIdx) => {
+                    const minVertexDist = cand.beforePoints.reduce((best, p) => {
+                        const vx = p.x - ep.point.x;
+                        const vy = p.y - ep.point.y;
+                        const d = Math.sqrt(vx * vx + vy * vy);
+                        return Math.min(best, d);
+                    }, Number.POSITIVE_INFINITY);
+
+                    const tipIndex = this.chooseArrowTipIndex(cand.beforePoints, ep.point, ep.direction);
+
+                    const cdx = cand.center.x - ep.point.x;
+                    const cdy = cand.center.y - ep.point.y;
+                    const dist = Math.sqrt(cdx * cdx + cdy * cdy);
+
+                    pairings.push({
+                        endpointIndex: ep.endpointIndex,
+                        candIdx,
+                        minVertexDist,
+                        dist,
+                        tipIndex
+                    });
+                });
+            });
+
+            pairings.sort((a, b) => a.minVertexDist - b.minVertexDist || a.dist - b.dist);
+
+            const assignedEndpoints = new Set();
+            const assignedCandidates = new Set();
+            const assignedForEndpoint = new Map();
+
+            pairings.forEach((pair) => {
+                if (pair.minVertexDist > maxVertexDistance) return;
+                if (assignedEndpoints.has(pair.endpointIndex)) return;
+                if (assignedCandidates.has(pair.candIdx)) return;
+
+                assignedEndpoints.add(pair.endpointIndex);
+                assignedCandidates.add(pair.candIdx);
+                assignedForEndpoint.set(pair.endpointIndex, {
+                    ...candidateData[pair.candIdx],
+                    minVertexDist: pair.minVertexDist,
+                    dist: pair.dist,
+                    tipIndex: pair.tipIndex
+                });
+            });
+
+            if (assignedForEndpoint.has(endpointIndex)) {
+                return [assignedForEndpoint.get(endpointIndex)];
+            }
+
+            // Fallback: nearest polygon to this endpoint, even if unique assignment failed.
+            const targetEndpoint = endpointEntries.find((ep) => ep.endpointIndex === endpointIndex);
+            if (!targetEndpoint) return [];
+
+            const ranked = candidateData.map((cand) => {
+                const minVertexDist = cand.beforePoints.reduce((best, p) => {
+                    const vx = p.x - targetEndpoint.point.x;
+                    const vy = p.y - targetEndpoint.point.y;
+                    const d = Math.sqrt(vx * vx + vy * vy);
+                    return Math.min(best, d);
+                }, Number.POSITIVE_INFINITY);
+
+                const tipIndex = this.chooseArrowTipIndex(cand.beforePoints, targetEndpoint.point, targetEndpoint.direction);
+
+                const cdx = cand.center.x - targetEndpoint.point.x;
+                const cdy = cand.center.y - targetEndpoint.point.y;
+                const dist = Math.sqrt(cdx * cdx + cdy * cdy);
+
+                return {
+                    ...cand,
+                    minVertexDist,
+                    dist,
+                    tipIndex
+                };
+            }).sort((a, b) => a.minVertexDist - b.minVertexDist || a.dist - b.dist);
+
+            if (!ranked.length) return [];
+
+            const closeMatches = ranked.filter((r) => r.minVertexDist <= maxVertexDistance);
+            if (closeMatches.length) {
+                return [closeMatches[0]];
+            }
+
+            if (ranked[0].dist <= looseFallbackDistance) {
+                return [ranked[0]];
+            }
+
+            return [];
+        },
+
+        chooseArrowTipIndex(points, endpointPoint, inwardDir) {
+            if (!points || !points.length) return -1;
+
+            const vx = -(inwardDir?.x || 0);
+            const vy = -(inwardDir?.y || 0);
+            const vLen = Math.hypot(vx, vy);
+
+            if (vLen < 0.0001) {
+                let nearest = 0;
+                let best = Number.POSITIVE_INFINITY;
+                points.forEach((p, idx) => {
+                    const d = Math.hypot(p.x - endpointPoint.x, p.y - endpointPoint.y);
+                    if (d < best) {
+                        best = d;
+                        nearest = idx;
+                    }
+                });
+                return nearest;
+            }
+
+            const ux = vx / vLen;
+            const uy = vy / vLen;
+            let bestIdx = 0;
+            let bestScore = -Number.POSITIVE_INFINITY;
+
+            points.forEach((p, idx) => {
+                const px = p.x - endpointPoint.x;
+                const py = p.y - endpointPoint.y;
+                const along = px * ux + py * uy;
+                const perp = Math.abs(px * uy - py * ux);
+                const score = along - perp * 0.15;
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestIdx = idx;
+                }
+            });
+
+            return bestIdx;
+        },
+
+        getEndpointDirection(el, endpointIndex, endpointKind) {
+            const tag = el.tagName?.toLowerCase();
+            if (tag === 'line') {
+                const x1 = parseFloat(el.getAttribute('x1')) || 0;
+                const y1 = parseFloat(el.getAttribute('y1')) || 0;
+                const x2 = parseFloat(el.getAttribute('x2')) || 0;
+                const y2 = parseFloat(el.getAttribute('y2')) || 0;
+
+                if (endpointKind === 'start') {
+                    return { x: x2 - x1, y: y2 - y1 };
+                }
+                return { x: x1 - x2, y: y1 - y2 };
+            }
+
+            if (tag === 'polyline') {
+                const pts = this.parsePointsAttr(el.getAttribute('points'));
+                if (pts.length < 2) return { x: 1, y: 0 };
+
+                const idx = Number.isInteger(endpointIndex)
+                    ? Math.max(0, Math.min(endpointIndex, pts.length - 1))
+                    : (endpointKind === 'start' ? 0 : pts.length - 1);
+
+                const neighborIdx = idx === 0 ? 1 : idx - 1;
+                return {
+                    x: pts[neighborIdx].x - pts[idx].x,
+                    y: pts[neighborIdx].y - pts[idx].y
+                };
+            }
+
+            return { x: 1, y: 0 };
+        },
+
+        rotateAndTranslatePoint(point, fromOrigin, toOrigin, fromDir, toDir) {
+            const fromLen = Math.hypot(fromDir.x, fromDir.y);
+            const toLen = Math.hypot(toDir.x, toDir.y);
+
+            if (fromLen < 0.0001 || toLen < 0.0001) {
+                return {
+                    x: point.x + (toOrigin.x - fromOrigin.x),
+                    y: point.y + (toOrigin.y - fromOrigin.y)
+                };
+            }
+
+            const angleFrom = Math.atan2(fromDir.y, fromDir.x);
+            const angleTo = Math.atan2(toDir.y, toDir.x);
+            const rot = angleTo - angleFrom;
+            const c = Math.cos(rot);
+            const s = Math.sin(rot);
+
+            const px = point.x - fromOrigin.x;
+            const py = point.y - fromOrigin.y;
+
+            return {
+                x: (px * c - py * s) + toOrigin.x,
+                y: (px * s + py * c) + toOrigin.y
+            };
+        },
+
+        applyFollowerRigidTransform(follower, fromPoint, toPoint, fromDir, toDir) {
+            const points = follower.beforePoints;
+            if (!points || !points.length) return;
+
+            const tip = Number.isInteger(follower.tipIndex) && follower.tipIndex >= 0 && follower.tipIndex < points.length
+                ? points[follower.tipIndex]
+                : fromPoint;
+
+            const transformed = points.map((p) => this.rotateAndTranslatePoint(p, tip, toPoint, fromDir, toDir));
+            follower.element.setAttribute('points', this.serializePoints(transformed));
         },
 
         applyEndpointEditFromPointer(clientX, clientY) {
@@ -505,9 +925,33 @@ const ENDPOINT_HIT_RADIUS = 18;
             if (dx === 0 && dy === 0) return;
 
             this.setEndpointOnElement(session.target, session, x, y);
-            session.followers.forEach((f) => {
-                this.shiftPolygonPoints(f.element, dx, dy);
+            const currentEndpoints = this.getElementEndpoints(session.target);
+            const currentByIndex = new Map(currentEndpoints.map((ep) => [ep.index, ep]));
+
+            session.followersByEndpoint.forEach((followerList, endpointIdx) => {
+                const fromPoint = session.startEndpointsByIndex.get(endpointIdx);
+                const epKind = session.endpointKindByIndex.get(endpointIdx) || 'end';
+                const toPointEntry =
+                    currentByIndex.get(endpointIdx) ||
+                    currentEndpoints.find((ep) => ep.kind === epKind) ||
+                    null;
+                const fromDir = session.startDirectionsByIndex.get(endpointIdx);
+                const toDir = this.getEndpointDirection(session.target, endpointIdx, epKind);
+
+                if (!fromPoint || !toPointEntry || !fromDir || !toDir) return;
+
+                followerList.forEach((f) => {
+                    this.applyFollowerRigidTransform(
+                        f,
+                        fromPoint,
+                        { x: toPointEntry.x, y: toPointEntry.y },
+                        fromDir,
+                        toDir
+                    );
+                });
             });
+
+            const nextDirection = this.getEndpointDirection(session.target, session.endpointIndex, session.endpointKind);
 
             session.currentPoint = { x, y };
             this.drawSelectionOverlay();
@@ -515,7 +959,23 @@ const ENDPOINT_HIT_RADIUS = 18;
             if (!this.loggedMovePhase) {
                 this.loggedMovePhase = true;
                 console.groupCollapsed('[editor] move');
-                console.log({ phase: 'endpoint', endpointKind: session.endpointKind, x: Number(x.toFixed(3)), y: Number(y.toFixed(3)), target: this.getNodeInfo(session.target) });
+                console.log({
+                    phase: 'endpoint',
+                    endpointKind: session.endpointKind,
+                    endpointIndex: session.endpointIndex,
+                    x: Number(x.toFixed(3)),
+                    y: Number(y.toFixed(3)),
+                    followerCount: Array.from(session.followersByEndpoint.values()).reduce((sum, list) => sum + list.length, 0),
+                    startDirection: {
+                        x: Number((session.startDirection?.x || 0).toFixed(3)),
+                        y: Number((session.startDirection?.y || 0).toFixed(3))
+                    },
+                    nextDirection: {
+                        x: Number((nextDirection?.x || 0).toFixed(3)),
+                        y: Number((nextDirection?.y || 0).toFixed(3))
+                    },
+                    target: this.getNodeInfo(session.target)
+                });
                 console.groupEnd();
             }
         },
@@ -534,6 +994,17 @@ const ENDPOINT_HIT_RADIUS = 18;
             }
 
             if (tag === 'polyline') {
+                if (session.forceTwoPoint && session.otherPoint) {
+                    const start = session.endpointKind === 'start'
+                        ? { x, y }
+                        : { x: session.otherPoint.x, y: session.otherPoint.y };
+                    const end = session.endpointKind === 'end'
+                        ? { x, y }
+                        : { x: session.otherPoint.x, y: session.otherPoint.y };
+                    el.setAttribute('points', this.serializePoints([start, end]));
+                    return;
+                }
+
                 const pts = this.parsePointsAttr(el.getAttribute('points'));
                 if (!pts.length) return;
 
@@ -543,13 +1014,6 @@ const ENDPOINT_HIT_RADIUS = 18;
                 pts[idx] = { x, y };
                 el.setAttribute('points', this.serializePoints(pts));
             }
-        },
-
-        shiftPolygonPoints(poly, dx, dy) {
-            const pts = this.parsePointsAttr(poly.getAttribute('points'));
-            if (!pts.length) return;
-            const moved = pts.map((p) => ({ x: p.x + dx, y: p.y + dy }));
-            poly.setAttribute('points', this.serializePoints(moved));
         },
 
         buildEndpointHistoryCommand(session) {
@@ -570,11 +1034,17 @@ const ENDPOINT_HIT_RADIUS = 18;
                 }
             }
 
-            session.followers.forEach((f) => {
-                const after = f.element.getAttribute('points') || '';
-                if ((f.pointsBefore || '') !== after) {
-                    changes.push({ element: f.element, attr: 'points', before: f.pointsBefore || '', after });
-                }
+            const followerSeen = new Set();
+            session.followersByEndpoint.forEach((list) => {
+                list.forEach((f) => {
+                    if (!f.element || followerSeen.has(f.element)) return;
+                    followerSeen.add(f.element);
+
+                    const after = f.element.getAttribute('points') || '';
+                    if ((f.pointsBefore || '') !== after) {
+                        changes.push({ element: f.element, attr: 'points', before: f.pointsBefore || '', after });
+                    }
+                });
             });
 
             if (!changes.length) return null;
@@ -593,6 +1063,16 @@ const ENDPOINT_HIT_RADIUS = 18;
                 const value = forward ? cmd.after : cmd.before;
                 if (value) cmd.element.setAttribute('transform', value);
                 else cmd.element.removeAttribute('transform');
+                return;
+            }
+
+            if (cmd.type === 'transformBatch') {
+                cmd.changes.forEach((change) => {
+                    if (!change.element?.isConnected) return;
+                    const value = forward ? change.after : change.before;
+                    if (value) change.element.setAttribute('transform', value);
+                    else change.element.removeAttribute('transform');
+                });
                 return;
             }
 
@@ -637,6 +1117,10 @@ const ENDPOINT_HIT_RADIUS = 18;
         },
 
         resolveSelectionTarget(hitNode) {
+            if (this.state.mode === 'anchor') {
+                return hitNode;
+            }
+
             if (this.state.selectionPolicy === 'leaf') {
                 return hitNode;
             }
@@ -650,6 +1134,266 @@ const ENDPOINT_HIT_RADIUS = 18;
             }
 
             return hitNode;
+        },
+
+        resolveLinkedMoveNodes(moveTarget) {
+            return [moveTarget];
+        },
+
+        createConnectorSession(moveTarget) {
+            if (!moveTarget || moveTarget.tagName?.toLowerCase() !== 'g') return null;
+
+            const match = (moveTarget.id || '').match(/^([cbm])(.*)cm$/);
+            if (!match) return null;
+
+            const prefix = match[1];
+            const key = match[2];
+            let measureGroup = this.svgElement?.querySelector(`#m${key}cm`);
+            if (prefix === 'm') {
+                measureGroup = moveTarget;
+            }
+
+            const measureLine = measureGroup?.querySelector('polyline,line');
+            if (!measureLine) return null;
+
+            const session = {
+                moveTarget,
+                measureLine,
+                prefix,
+                connectors: []
+            };
+
+            if (prefix === 'm') {
+                const circleGroup = this.svgElement?.querySelector(`#c${key}cm`);
+                const boxGroup = this.svgElement?.querySelector(`#b${key}cm`);
+
+                const circleSession = circleGroup ? this.createConnectorSession(circleGroup) : null;
+                const boxSession = boxGroup ? this.createConnectorSession(boxGroup) : null;
+                const merged = [];
+                if (circleSession?.connectors?.length) merged.push(...circleSession.connectors);
+                if (boxSession?.connectors?.length) merged.push(...boxSession.connectors);
+                if (!merged.length) return null;
+
+                session.connectors = merged;
+                return session;
+            }
+
+            if (prefix === 'c') {
+                const path = moveTarget.querySelector('path[d]');
+                if (!path) return null;
+                const d = path.getAttribute('d') || '';
+
+                const lineTail = d.match(/^(.*)M\s*([-\d.]+)[ ,]([-\d.]+)\s*L\s*([-\d.]+)[ ,]([-\d.]+)\s*$/i);
+                const vTail = d.match(/^(.*)M\s*([-\d.]+)[ ,]([-\d.]+)\s*V\s*([-\d.]+)\s*$/i);
+                const hTail = d.match(/^(.*)M\s*([-\d.]+)[ ,]([-\d.]+)\s*H\s*([-\d.]+)\s*$/i);
+                const tail = lineTail || vTail || hTail;
+                if (!tail) return null;
+
+                let startLocal;
+                if (lineTail) {
+                    startLocal = { x: parseFloat(lineTail[2]), y: parseFloat(lineTail[3]) };
+                } else if (vTail) {
+                    startLocal = { x: parseFloat(vTail[2]), y: parseFloat(vTail[3]) };
+                } else {
+                    startLocal = { x: parseFloat(hTail[2]), y: parseFloat(hTail[3]) };
+                }
+
+                const savedCx = parseFloat(path.getAttribute('data-connector-cx'));
+                const savedCy = parseFloat(path.getAttribute('data-connector-cy'));
+                const savedR = parseFloat(path.getAttribute('data-connector-r'));
+                let center;
+                let radius;
+
+                if (Number.isFinite(savedCx) && Number.isFinite(savedCy) && Number.isFinite(savedR)) {
+                    center = { x: savedCx, y: savedCy };
+                    radius = savedR;
+                } else {
+                    const firstMove = d.match(/M\s*([-\d.]+)[ ,]([-\d.]+)/i);
+                    const firstY = firstMove ? parseFloat(firstMove[2]) : startLocal.y;
+                    center = { x: startLocal.x, y: firstY };
+                    radius = Math.max(1, Math.abs((firstMove ? parseFloat(firstMove[1]) : center.x) - center.x));
+                    path.setAttribute('data-connector-cx', String(center.x));
+                    path.setAttribute('data-connector-cy', String(center.y));
+                    path.setAttribute('data-connector-r', String(radius));
+                }
+
+                const tailPrefix = (tail[1] || '').trim();
+
+                session.connectors.push({
+                    type: 'pathTail',
+                    element: path,
+                    startLocal,
+                    centerLocal: center,
+                    radius,
+                    tailPrefix
+                });
+                return session;
+            }
+
+            const rect = moveTarget.querySelector('rect');
+            const rectCenter = rect
+                ? {
+                    x: (parseFloat(rect.getAttribute('x')) || 0) + (parseFloat(rect.getAttribute('width')) || 0) / 2,
+                    y: (parseFloat(rect.getAttribute('y')) || 0) + (parseFloat(rect.getAttribute('height')) || 0) / 2
+                }
+                : { x: 0, y: 0 };
+
+            moveTarget.querySelectorAll('line,polyline').forEach((el) => {
+                const tag = el.tagName.toLowerCase();
+                if (tag === 'line') {
+                    const pts = [
+                        { x: parseFloat(el.getAttribute('x1')) || 0, y: parseFloat(el.getAttribute('y1')) || 0 },
+                        { x: parseFloat(el.getAttribute('x2')) || 0, y: parseFloat(el.getAttribute('y2')) || 0 }
+                    ];
+                    const d0 = Math.hypot(pts[0].x - rectCenter.x, pts[0].y - rectCenter.y);
+                    const d1 = Math.hypot(pts[1].x - rectCenter.x, pts[1].y - rectCenter.y);
+                    session.connectors.push({ type: 'lineEnd', element: el, endpointIndex: d0 > d1 ? 0 : 1 });
+                } else {
+                    const pts = this.parsePointsAttr(el.getAttribute('points'));
+                    if (!pts.length) return;
+                    const first = pts[0];
+                    const last = pts[pts.length - 1];
+                    const dFirst = Math.hypot(first.x - rectCenter.x, first.y - rectCenter.y);
+                    const dLast = Math.hypot(last.x - rectCenter.x, last.y - rectCenter.y);
+                    session.connectors.push({ type: 'polylineEnd', element: el, endpointIndex: dFirst > dLast ? 0 : pts.length - 1 });
+                }
+            });
+
+            return session.connectors.length ? session : null;
+        },
+
+        applyConnectorSession(session) {
+            if (!session || !session.measureLine?.isConnected) return;
+
+            const measurePts = this.getElementPointsInSvg(session.measureLine);
+            if (!measurePts || measurePts.length < 2) return;
+
+            session.connectors.forEach((c) => {
+                if (!c.element?.isConnected) return;
+
+                if (c.type === 'pathTail') {
+                    const centerSvg = this.localToSvgPoint(c.element, c.centerLocal.x, c.centerLocal.y);
+                    if (!centerSvg) return;
+                    const nearest = this.closestPointOnPolyline(centerSvg, measurePts);
+                    if (!nearest) return;
+
+                    const to = {
+                        x: nearest.x - centerSvg.x,
+                        y: nearest.y - centerSvg.y
+                    };
+                    const len = Math.hypot(to.x, to.y) || 1;
+                    const angle = Math.atan2(to.y, to.x);
+                    const snapped = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4);
+                    const startSvg = {
+                        x: centerSvg.x + Math.cos(snapped) * c.radius,
+                        y: centerSvg.y + Math.sin(snapped) * c.radius
+                    };
+
+                    const startLocal = this.svgToLocalPoint(c.element, startSvg.x, startSvg.y);
+                    const targetLocal = this.svgToLocalPoint(c.element, nearest.x, nearest.y);
+                    if (!startLocal || !targetLocal) return;
+
+                    const prefix = c.tailPrefix || '';
+                    const nextD = `${prefix} M${Number(startLocal.x.toFixed(3))},${Number(startLocal.y.toFixed(3))} L${Number(targetLocal.x.toFixed(3))},${Number(targetLocal.y.toFixed(3))}`.trim();
+                    c.element.setAttribute('d', nextD);
+                    return;
+                }
+
+                const anchor = this.getEndpointLocalPoint(c.element, c.endpointIndex);
+                if (!anchor) return;
+                const anchorSvg = this.localToSvgPoint(c.element, anchor.x, anchor.y);
+                if (!anchorSvg) return;
+                const nearest = this.closestPointOnPolyline(anchorSvg, measurePts);
+                if (!nearest) return;
+                const targetLocal = this.svgToLocalPoint(c.element, nearest.x, nearest.y);
+                if (!targetLocal) return;
+                this.setEndpointLocalPoint(c.element, c.endpointIndex, targetLocal.x, targetLocal.y);
+            });
+        },
+
+        getElementPoints(el) {
+            const tag = el.tagName?.toLowerCase();
+            if (tag === 'line') {
+                return [
+                    { x: parseFloat(el.getAttribute('x1')) || 0, y: parseFloat(el.getAttribute('y1')) || 0 },
+                    { x: parseFloat(el.getAttribute('x2')) || 0, y: parseFloat(el.getAttribute('y2')) || 0 }
+                ];
+            }
+            if (tag === 'polyline' || tag === 'polygon') {
+                return this.parsePointsAttr(el.getAttribute('points'));
+            }
+            return [];
+        },
+
+        getElementPointsInSvg(el) {
+            const local = this.getElementPoints(el);
+            if (!local.length) return [];
+            return local
+                .map((p) => this.localToSvgPoint(el, p.x, p.y))
+                .filter(Boolean)
+                .map((p) => ({ x: p.x, y: p.y }));
+        },
+
+        getEndpointLocalPoint(el, index) {
+            const tag = el.tagName?.toLowerCase();
+            if (tag === 'line') {
+                if (index === 0) return { x: parseFloat(el.getAttribute('x1')) || 0, y: parseFloat(el.getAttribute('y1')) || 0 };
+                return { x: parseFloat(el.getAttribute('x2')) || 0, y: parseFloat(el.getAttribute('y2')) || 0 };
+            }
+            const pts = this.parsePointsAttr(el.getAttribute('points'));
+            if (!pts.length) return null;
+            const i = Math.max(0, Math.min(index, pts.length - 1));
+            return pts[i];
+        },
+
+        setEndpointLocalPoint(el, index, x, y) {
+            const tag = el.tagName?.toLowerCase();
+            if (tag === 'line') {
+                if (index === 0) {
+                    el.setAttribute('x1', Number(x.toFixed(3)));
+                    el.setAttribute('y1', Number(y.toFixed(3)));
+                } else {
+                    el.setAttribute('x2', Number(x.toFixed(3)));
+                    el.setAttribute('y2', Number(y.toFixed(3)));
+                }
+                return;
+            }
+
+            const pts = this.parsePointsAttr(el.getAttribute('points'));
+            if (!pts.length) return;
+            const i = Math.max(0, Math.min(index, pts.length - 1));
+            pts[i] = { x, y };
+            el.setAttribute('points', this.serializePoints(pts));
+        },
+
+        closestPointOnPolyline(p, points) {
+            if (!points || points.length < 2) return null;
+            let best = null;
+            for (let i = 0; i < points.length - 1; i += 1) {
+                const a = points[i];
+                const b = points[i + 1];
+                const abx = b.x - a.x;
+                const aby = b.y - a.y;
+                const apx = p.x - a.x;
+                const apy = p.y - a.y;
+                const denom = abx * abx + aby * aby;
+                const t = denom > 0 ? Math.max(0, Math.min(1, (apx * abx + apy * aby) / denom)) : 0;
+                const x = a.x + abx * t;
+                const y = a.y + aby * t;
+                const d2 = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y);
+                if (!best || d2 < best.d2) {
+                    best = { x, y, d2 };
+                }
+            }
+            return best;
+        },
+
+        bringMoveTargetToFront(moveTarget) {
+            if (!moveTarget || moveTarget.tagName?.toLowerCase() !== 'g') return;
+            const id = moveTarget.id || '';
+            if (!id || (!id.startsWith('c') && !id.startsWith('b'))) return;
+            if (!moveTarget.parentNode) return;
+            moveTarget.parentNode.appendChild(moveTarget);
         },
 
         isMeaningfulGroup(groupEl) {
@@ -671,6 +1415,32 @@ const ENDPOINT_HIT_RADIUS = 18;
             pt.x = clientX;
             pt.y = clientY;
             return pt.matrixTransform(ctm.inverse());
+        },
+
+        localToSvgPoint(el, x, y) {
+            if (!this.svgElement || !this.svgElement.createSVGPoint || !el) return null;
+            const elCtm = el.getScreenCTM();
+            const svgCtm = this.svgElement.getScreenCTM();
+            if (!elCtm || !svgCtm) return null;
+
+            const pt = this.svgElement.createSVGPoint();
+            pt.x = x;
+            pt.y = y;
+            const clientPt = pt.matrixTransform(elCtm);
+            return clientPt.matrixTransform(svgCtm.inverse());
+        },
+
+        svgToLocalPoint(el, x, y) {
+            if (!this.svgElement || !this.svgElement.createSVGPoint || !el) return null;
+            const elCtm = el.getScreenCTM();
+            const svgCtm = this.svgElement.getScreenCTM();
+            if (!elCtm || !svgCtm) return null;
+
+            const pt = this.svgElement.createSVGPoint();
+            pt.x = x;
+            pt.y = y;
+            const clientPt = pt.matrixTransform(svgCtm);
+            return clientPt.matrixTransform(elCtm.inverse());
         },
 
         clientToLocalPoint(el, clientX, clientY) {
@@ -726,9 +1496,83 @@ const ENDPOINT_HIT_RADIUS = 18;
             this.updateInspector();
         },
 
+        drawTagOverlays() {
+            if (!this.active || !this.paper || !this.view || !this.svgElement) return;
+            if (!this.showTagOverlays) return;
+            if (!window.SemanticMap) return;
+
+            const filename = this.currentFile;
+            if (!filename) return;
+
+            const tags = SemanticMap.getFileTags(filename);
+            if (!Object.keys(tags).length) return;
+
+            const canvasRect = this.canvas.getBoundingClientRect();
+
+            Object.entries(tags).forEach(([editorId, partTypeId]) => {
+                const partType = SemanticMap.getPartType(partTypeId);
+                if (!partType) return;
+
+                const el = this.svgElement.querySelector(`#${CSS.escape(editorId)}`) ||
+                           this.svgElement.querySelector(`[data-editor-id="${editorId}"]`);
+                if (!el) return;
+
+                try {
+                    const elRect = el.getBoundingClientRect();
+                    if (elRect.width === 0 && elRect.height === 0) return;
+
+                    const x = elRect.left - canvasRect.left;
+                    const y = elRect.top - canvasRect.top;
+                    const w = Math.max(elRect.width, 4);
+                    const h = Math.max(elRect.height, 4);
+
+                    const rectPath = new this.paper.Path.Rectangle(
+                        new this.paper.Rectangle(x, y, w, h)
+                    );
+                    const c = new this.paper.Color(partType.stroke);
+                    rectPath.fillColor = new this.paper.Color(c.red, c.green, c.blue, 0.15);
+                    rectPath.strokeColor = partType.stroke;
+                    rectPath.strokeWidth = 1;
+                } catch (e) {
+                    // Element may not be renderable
+                }
+            });
+        },
+
         drawSelectionOverlay() {
             this.clearOverlay();
-            if (!this.active || !this.state.selectedElement || !this.paper || !this.view) return;
+            if (!this.active || !this.paper || !this.view) return;
+
+            // Draw tag overlays first (behind selection)
+            this.drawTagOverlays();
+
+            // Draw tag multi-selection highlights
+            if (this.state.mode === 'tag' && this.state.tagSelection.size > 0) {
+                const canvasRect = this.canvas.getBoundingClientRect();
+                this.state.tagSelection.forEach((el) => {
+                    if (!el.isConnected) return;
+                    try {
+                        const elRect = el.getBoundingClientRect();
+                        if (elRect.width === 0 && elRect.height === 0) return;
+                        let x = elRect.left - canvasRect.left;
+                        let y = elRect.top - canvasRect.top;
+                        let w = Math.max(elRect.width, 6);
+                        let h = Math.max(elRect.height, 6);
+                        if (w < 6 || h < 6) {
+                            x -= (w - elRect.width) / 2;
+                            y -= (h - elRect.height) / 2;
+                        }
+                        const r = new this.paper.Path.Rectangle(new this.paper.Rectangle(x, y, w, h));
+                        r.strokeColor = '#f0883e';
+                        r.strokeWidth = 2;
+                        r.dashArray = [4, 3];
+                        r.fillColor = new this.paper.Color(0.94, 0.53, 0.24, 0.12);
+                    } catch (e) { /* skip unrenderable */ }
+                });
+                this.paper.view.draw();
+            }
+
+            if (!this.state.selectedElement) return;
 
             const canvasRect = this.canvas.getBoundingClientRect();
             const elementRect = this.state.selectedElement.getBoundingClientRect();
@@ -861,7 +1705,17 @@ const ENDPOINT_HIT_RADIUS = 18;
         },
 
         setMode(mode) {
+            if (this.state.mode === 'tag' && mode !== 'tag') {
+                this.clearTagHighlights();
+                this.state.tagSelection.clear();
+                if (!this.showTagOverlays) {
+                    this.clearAllTagTints();
+                }
+            }
             this.state.mode = mode;
+            if (mode === 'tag' || this.showTagOverlays) {
+                this.applyAllTagTints();
+            }
             this.drawSelectionOverlay();
             this.updateInspector();
         },
@@ -949,7 +1803,30 @@ const ENDPOINT_HIT_RADIUS = 18;
                 endpointEdit: this.state.endpointEdit ? {
                     target: this.getNodeInfo(this.state.endpointEdit.target),
                     endpointKind: this.state.endpointEdit.endpointKind,
-                    currentPoint: this.state.endpointEdit.currentPoint
+                    endpointIndex: this.state.endpointEdit.endpointIndex,
+                    currentPoint: this.state.endpointEdit.currentPoint,
+                    startDirection: this.state.endpointEdit.startDirection,
+                    followers: this.state.endpointEdit.followers.map((f) => ({
+                        id: f.element.id || null,
+                        dataEditorId: f.element.getAttribute('data-editor-id') || null,
+                        className: f.element.getAttribute('class') || null,
+                        centerDist: Number(f.dist.toFixed(3)),
+                        vertexDist: Number(f.minVertexDist.toFixed(3)),
+                        tipIndex: f.tipIndex,
+                        points: f.beforePoints.length
+                    })),
+                    followersByEndpoint: Array.from(this.state.endpointEdit.followersByEndpoint.entries()).map(([idx, list]) => ({
+                        endpointIndex: idx,
+                        count: list.length,
+                        followers: list.map((f) => ({
+                            id: f.element.id || null,
+                            dataEditorId: f.element.getAttribute('data-editor-id') || null,
+                            className: f.element.getAttribute('class') || null,
+                            centerDist: Number(f.dist.toFixed(3)),
+                            vertexDist: Number(f.minVertexDist.toFixed(3)),
+                            tipIndex: f.tipIndex
+                        }))
+                    }))
                 } : null,
                 hitNode: this.getNodeInfo(this.state.selectedHitNode),
                 moveNode: this.getNodeInfo(moveEl)
@@ -966,6 +1843,87 @@ const ENDPOINT_HIT_RADIUS = 18;
                     <pre class="inspector-debug">${JSON.stringify(debug, null, 2)}</pre>
                 </div>
             `;
+        },
+
+        setTagOverlays(show) {
+            this.showTagOverlays = show;
+            if (show) {
+                this.applyAllTagTints();
+            } else {
+                this.clearAllTagTints();
+            }
+            this.drawSelectionOverlay();
+        },
+
+        getTagSelection() {
+            return Array.from(this.state.tagSelection).map(el => this.getEditorId(el));
+        },
+
+        clearTagSelection() {
+            this.clearTagHighlights();
+            this.state.tagSelection.clear();
+            this.drawSelectionOverlay();
+        },
+
+        // Direct SVG element highlighting for tag selection
+        applyTagHighlight(el) {
+            if (!el) return;
+            el.setAttribute('data-tag-selected', '1');
+            el.style.stroke = '#f0883e';
+            el.style.strokeWidth = '4';
+            el.style.filter = 'drop-shadow(0 0 4px rgba(240,136,62,0.8))';
+        },
+
+        removeTagHighlight(el) {
+            if (!el) return;
+            el.removeAttribute('data-tag-selected');
+            el.style.stroke = '';
+            el.style.strokeWidth = '';
+            el.style.filter = '';
+        },
+
+        clearTagHighlights() {
+            this.state.tagSelection.forEach(el => {
+                this.removeTagHighlight(el);
+            });
+            // Also clean up any orphaned highlights
+            if (this.svgElement) {
+                this.svgElement.querySelectorAll('[data-tag-selected]').forEach(el => {
+                    this.removeTagHighlight(el);
+                });
+            }
+        },
+
+        // Apply colored tints to already-tagged elements (persistent overlays)
+        applyAllTagTints() {
+            if (!this.svgElement || !window.SemanticMap) return;
+            const filename = this.currentFile;
+            if (!filename) return;
+
+            const tags = SemanticMap.getFileTags(filename);
+            Object.entries(tags).forEach(([editorId, partTypeId]) => {
+                const partType = SemanticMap.getPartType(partTypeId);
+                if (!partType) return;
+
+                const el = this.svgElement.querySelector(`#${CSS.escape(editorId)}`) ||
+                           this.svgElement.querySelector(`[data-editor-id="${editorId}"]`);
+                if (!el || el.getAttribute('data-tag-selected')) return;
+
+                el.setAttribute('data-tag-tint', partTypeId);
+                el.style.stroke = partType.stroke;
+                el.style.strokeWidth = '3';
+            });
+        },
+
+        clearAllTagTints() {
+            if (!this.svgElement) return;
+            this.svgElement.querySelectorAll('[data-tag-tint]').forEach(el => {
+                // Don't clear if it's actively selected
+                if (el.getAttribute('data-tag-selected')) return;
+                el.removeAttribute('data-tag-tint');
+                el.style.stroke = '';
+                el.style.strokeWidth = '';
+            });
         },
 
         getState() {

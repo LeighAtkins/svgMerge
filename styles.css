@@ -358,15 +358,8 @@ body {
     border-radius: 4px;
 }
 
-.measurement-input-group {
-    margin-bottom: 12px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
 .measurement-label {
-    min-width: 32px;
+    min-width: 28px;
     font-weight: 500;
     color: var(--accent-color);
 }
@@ -395,6 +388,7 @@ body {
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    position: relative;
 }
 
 .toolbar {
@@ -651,15 +645,16 @@ body.editor-dragging * {
 
 .inspector-debug {
     margin: 4px 0 0;
-    padding: 8px;
+    padding: 10px;
     border: 1px solid var(--glass-border);
     border-radius: 4px;
     background: rgba(0, 0, 0, 0.2);
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.35;
     color: var(--text-secondary);
     overflow: auto;
-    max-height: 180px;
+    min-height: 220px;
+    max-height: 380px;
     white-space: pre-wrap;
     word-break: break-word;
 }
@@ -671,3 +666,225 @@ body.editor-dragging * {
 .app-container.editor-inactive .editor-panel {
     display: flex;
 }
+
+/* ========== Phase 1: Tag Mode Panel ========== */
+
+.tag-mode-panel {
+    padding: 12px;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.tag-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.tag-selection-hint {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    padding: 4px 0;
+}
+
+.tag-select {
+    padding: 8px 12px;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.tag-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.tag-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.tag-legend-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    border: 1px solid;
+    flex-shrink: 0;
+}
+
+.tag-summary {
+    font-size: 12px;
+}
+
+.tag-summary-total {
+    font-weight: 500;
+    color: var(--accent-color);
+    margin-bottom: 4px;
+}
+
+.tag-summary-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 0;
+    color: var(--text-secondary);
+}
+
+.tag-summary-count {
+    margin-left: auto;
+    font-family: monospace;
+    color: var(--text-primary);
+}
+
+/* ========== Phase 3: Measurement Group Styling ========== */
+
+.measurement-group {
+    margin-bottom: 4px;
+}
+
+.measurement-group-header {
+    display: flex;
+    align-items: center;
+    padding: 6px 8px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+    user-select: none;
+    color: var(--text-secondary);
+}
+
+.measurement-group-header:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.measurement-group-header .chevron {
+    margin-right: 6px;
+    transition: transform 0.2s;
+}
+
+.measurement-group-header.expanded .chevron {
+    transform: rotate(90deg);
+}
+
+.measurement-group-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-color);
+    flex-grow: 1;
+}
+
+.measurement-group-count {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 1px 6px;
+    border-radius: 8px;
+    font-size: 10px;
+    color: var(--text-secondary);
+}
+
+.measurement-group-body {
+    display: none;
+    padding-left: 8px;
+}
+
+.measurement-group-body.expanded {
+    display: block;
+}
+
+.measurement-input-group {
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.measurement-vis-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px;
+    color: var(--text-secondary);
+    opacity: 0.5;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.measurement-vis-btn.active {
+    opacity: 1;
+    color: var(--accent-color);
+}
+
+.measurement-vis-btn:hover {
+    opacity: 1;
+}
+
+.measurement-color-picker {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid var(--glass-border);
+    border-radius: 4px;
+    cursor: pointer;
+    background: transparent;
+    flex-shrink: 0;
+}
+
+.measurement-color-picker::-webkit-color-swatch-wrapper {
+    padding: 1px;
+}
+
+.measurement-color-picker::-webkit-color-swatch {
+    border: none;
+    border-radius: 2px;
+}
+
+/* ========== 3D Viewer ========== */
+
+.viewer-3d-container {
+    flex: 1;
+    background: #1a1a2e;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.viewer-3d-status {
+    padding: 8px 16px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--glass-border);
+    min-height: 20px;
+}
+
+.viewer-3d-status .warning {
+    color: #f0883e;
+}
+
+.viewer-3d-canvas {
+    flex: 1;
+    overflow: hidden;
+}
+
+.viewer-3d-canvas canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+#btn3DView.active {
+    background: rgba(88, 166, 255, 0.25);
+}
+

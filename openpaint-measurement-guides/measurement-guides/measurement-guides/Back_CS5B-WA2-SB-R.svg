@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 25.0.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 397.1 313" style="enable-background:new 0 0 397.1 313;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:none;stroke:#4F4F4F;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+	.st1{fill:none;stroke:#52CFBD;stroke-width:2.2;stroke-miterlimit:10;}
+	.st2{fill:#52CFBD;}
+	.st3{fill:#FFFFFF;}
+	.st4{fill:#617082;}
+	.st5{font-family:'CoreSansDS35Regular';}
+	.st6{font-size:13.2px;}
+	.st7{fill:#FFFFFF;stroke:#52CFBD;stroke-width:2.2;stroke-miterlimit:10;}
+	.st8{fill:#626F81;}
+	.st9{font-family:'Helvetica','sans-serif';}
+	.st10{font-size:12px;}
+	.st11{fill:#FFFFFF;stroke:#DF6868;stroke-width:2;stroke-miterlimit:10;}
+	.st12{fill:none;stroke:#DF6868;stroke-width:2;stroke-miterlimit:10;}
+	.st13{fill:none;stroke:#DE6969;stroke-width:2.2;stroke-miterlimit:10;}
+	.st14{fill:#DE6969;}
+	.st15{fill:none;stroke:#DE6969;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;}
+</style>
+<path class="st0" d="M191.4,183.9v98.6l128-73.9 M65.1,172.5L10,140.6V91.5 M212.7,171.8l-21.3,12.3L65.1,111.2l21.3-12.3
+	l104.9,60.7 M65.1,111v98.6 M31.3,165.5L10,153.1v-12.3 M42,159.3l-10.7,6.2v-12.3 M86.4,234.3L65.1,222v-12.3 M97.1,228.1
+	l-10.7,6.2V222 M191.3,294.9L170,282.6v-12.3 M212.7,270.2v12.3l-21.4,12.3v-12.3 M191.4,282.5L65.1,209.6 M10,91.6l55.1,31.8
+	 M191.3,159.4L298,97.8 M10,91.5l96-55.4l149.4,86.3 M212.7,270.2l106.7-61.6v-98.5l-106.7,61.6 M298.1,233.2l-10.7-6.2
+	 M319.4,208.6v12.3L298,233.2v-12.3 M298.1,97.7l21.3,12.3"/>
+<g id="mL1cm">
+	<line class="st1" x1="197.8" y1="180.1" x2="316.5" y2="111.5"/>
+	<polygon class="st2" points="200.7,182.9 193,182.9 196.8,176.2 	"/>
+	<polygon class="st2" points="317.5,115.4 321.3,108.8 313.6,108.8 	"/>
+</g>
+<g id="cL1cm">
+	<g>
+		<path class="st3" d="M257.8,132.5c6.1,0,11,4.9,11,11s-4.9,11-11,11s-11-4.9-11-11S251.8,132.5,257.8,132.5"/>
+		<circle class="st1" cx="257.8" cy="143.5" r="11"/>
+	</g>
+	<text transform="matrix(1 0 0 1 251.0525 147.624)" class="st4 st5 st6">L1</text>
+</g>
+<g id="bL1cm">
+	<rect x="333" y="108.6" class="st7" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 338.1025 120.9392)" class="st8 st9 st10">0000.00</text>
+	<g>
+		<line class="st1" x1="332.3" y1="117.1" x2="307" y2="117.1"/>
+	</g>
+</g>
+<g id="bL2cm">
+	<rect x="332.5" y="209.3" class="st7" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 337.7776 222.2386)" class="st8 st9 st10">0000.00</text>
+	<g>
+		<line class="st1" x1="332.5" y1="217.8" x2="303.5" y2="217.8"/>
+	</g>
+</g>
+<g id="mL2cm">
+	<line class="st1" x1="196.9" y1="279.1" x2="315.6" y2="210.5"/>
+	<polygon class="st2" points="199.8,281.9 192.1,281.9 195.9,275.2 	"/>
+	<polygon class="st2" points="316.6,214.4 320.4,207.8 312.7,207.8 	"/>
+</g>
+<g id="bJ1cm">
+	<rect x="333.2" y="159.3" class="st11" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 338.3574 171.6055)" class="st8 st9 st10">0000.00</text>
+	<g>
+		<line class="st12" x1="332.5" y1="167.8" x2="304.9" y2="167.8"/>
+	</g>
+</g>
+<g id="mJ1cm">
+	<line class="st13" x1="304.9" y1="125.1" x2="304.9" y2="209.6"/>
+	<polygon class="st14" points="301.1,126.2 304.9,119.5 308.7,126.2 	"/>
+	<polygon class="st14" points="301.1,208.5 304.9,215.1 308.7,208.5 	"/>
+</g>
+<g id="cJ1cm">
+	<g>
+		<path class="st3" d="M304.9,158.3c6.1,0,11,4.9,11,11s-4.9,11-11,11s-11-4.9-11-11S298.8,158.3,304.9,158.3"/>
+		<circle class="st15" cx="304.9" cy="169.3" r="11"/>
+	</g>
+	<text transform="matrix(1 0 0 1 298.1221 173.3736)" class="st4 st5 st6">J1</text>
+</g>
+<g id="cL2cm">
+	<g>
+		<path class="st3" d="M254.8,233.3c6.1,0,11,4.9,11,11c0,6.1-4.9,11-11,11s-11-4.9-11-11S248.8,233.3,254.8,233.3"/>
+		<circle class="st1" cx="254.8" cy="244.3" r="11"/>
+	</g>
+	<text transform="matrix(1 0 0 1 248.0474 248.419)" class="st4 st5 st6">L2</text>
+</g>
+</svg>

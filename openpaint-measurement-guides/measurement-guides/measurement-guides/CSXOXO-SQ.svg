@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 25.0.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 233.3 240.9" style="enable-background:new 0 0 233.3 240.9;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:none;stroke:#525252;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;}
+	.st1{fill:none;stroke:#DD6767;stroke-width:2;stroke-miterlimit:10;}
+	.st2{fill:#DD6767;}
+	.st3{fill:#FFFFFF;stroke:#DF6868;stroke-width:2;stroke-miterlimit:10;}
+	.st4{fill:#647183;}
+	.st5{font-family:'Helvetica';}
+	.st6{font-size:12px;}
+	.st7{fill:#FFFFFF;stroke:#DF6868;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;}
+	.st8{fill:none;stroke:#DF6868;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;}
+	.st9{fill:none;stroke:#DF6868;stroke-width:2;stroke-miterlimit:10;}
+	.st10{fill:#DF6868;}
+</style>
+<path class="st0" d="M22.7,23.6C85.3,38,146.8,38,209.4,23.6c2.7-0.6,5.1,1.9,4.3,4.6c-0.5,1.8-1,3.4-1.4,5.1
+	c-9.4,36.7-10.6,74.1-8.7,111.7c1.2,23.6,3,47.2,11,69.8c1.6,4.4-0.3,5.3-4.4,4.2c-56.1-15.8-112.8-14.3-169.7-5
+	c-6.1,1-12.1,3.1-18,5c-4.5,1.4-5.8-0.4-4.6-4.3C32.3,168.4,31,120.9,27,73.4c-1.3-15.3-5.7-30.3-8.7-45.4l0,0
+	C17.8,25.3,20.1,23,22.7,23.6z"/>
+<g id="mBcm">
+	<path class="st1" d="M32.7,118.6c24.4,2.4,51.1,3.9,79.8,4.1c31.6,0.1,60.8-1.5,87.2-4.1"/>
+	<polygon class="st2" points="33.6,121.8 28.1,118.6 33.6,115.4 	"/>
+	<polygon class="st2" points="198.8,121.8 204.3,118.6 198.8,115.4 	"/>
+</g>
+<g id="bBcm">
+	<rect x="36.8" y="111.2" class="st3" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 41.8914 123.449)" class="st4 st5 st6">0000.00</text>
+</g>
+<g id="cBcm">
+	<circle class="st7" cx="97.2" cy="139.7" r="10"/>
+	<text transform="matrix(1 0 0 1 93.0444 143.9821)" class="st4 st5 st6">B</text>
+	<line class="st8" x1="97.1" y1="122.8" x2="97.1" y2="129.6"/>
+</g>
+<g id="mAcm">
+	<path class="st9" d="M115.3,204c-2.6-26.4-4.3-55.7-4.1-87.4c0.1-28.5,1.7-55,4.1-79.2"/>
+	<polygon class="st10" points="118.3,202.5 116.2,208.5 112.1,203.7 	"/>
+	<polygon class="st10" points="118.3,39 116.2,32.9 112.1,37.7 	"/>
+</g>
+<g id="bAcm">
+	<rect x="47.7" y="48.6" class="st3" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 52.7545 60.7902)" class="st4 st5 st6">0000.00</text>
+	<line class="st9" x1="113.1" y1="57.5" x2="101.4" y2="57.5"/>
+</g>
+<g id="cAcm">
+	<circle class="st7" cx="111.6" cy="74.9" r="10"/>
+	<text transform="matrix(1 0 0 1 107.9199 78.5811)" class="st4 st5 st6">A</text>
+</g>
+</svg>

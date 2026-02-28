@@ -9,6 +9,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/paper.js/0.12.17/paper-full.min.js"></script>
+    <!-- Three.js via import map (loaded by viewer-3d.js as ES module) -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+            "three-bvh-csg": "https://cdn.jsdelivr.net/npm/three-bvh-csg@0.0.16/src/index.js",
+            "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.8/src/index.js"
+        }
+    }
+    </script>
 </head>
 <body>
     <div class="app-container">
@@ -55,6 +66,7 @@
                 <div class="toolbar-group">
                     <button class="tool-btn active" id="btnSelect" title="Select (V)">Select</button>
                     <button class="tool-btn" id="btnAnchor" title="Anchor (A)">Anchor</button>
+                    <button class="tool-btn" id="btnTag" title="Tag (T)">Tag</button>
                 </div>
                 <div class="toolbar-group">
                     <button class="tool-btn active" id="btnGroupSelect" title="Group Selection">Group</button>
@@ -70,21 +82,39 @@
                     <button class="tool-btn" id="btnReset" title="Reset Element">Reset</button>
                 </div>
                 <div class="toolbar-group">
+                    <button class="tool-btn" id="btnAutoTag" title="Auto-tag sofa parts">Auto Tag</button>
+                </div>
+                <div class="toolbar-group">
                     <button class="tool-btn primary" id="btnExport" title="Export SVG">Export</button>
                 </div>
+            </div>
+            <!-- Tag mode dropdown (shown when tag mode is active) -->
+            <div id="tagModePanel" class="tag-mode-panel" style="display:none;">
+                <div class="tag-panel-header">
+                    <span>Tag Parts</span>
+                    <button class="tool-btn" id="btnClearTag" title="Remove tag from selected">Clear</button>
+                </div>
+                <div id="tagSelectionCount" class="tag-selection-hint">Click paths to select (Shift+click for multi)</div>
+                <select id="tagPartSelect" class="glass-input tag-select">
+                    <option value="">-- Assign Part Type --</option>
+                </select>
+                <div id="tagLegend" class="tag-legend"></div>
+                <div id="tagSummary" class="tag-summary"></div>
             </div>
             <div id="editorInspector" class="measurements-container">
                 <div class="empty-state">Select an element to edit</div>
             </div>
         </aside>
-        
+
         <main class="main-content glass-panel">
             <div class="toolbar">
                 <h2 id="currentViewerTitle">No File Selected</h2>
                 <div class="actions">
                     <button class="glass-btn primary" id="btnToggleLabels">Labels: Mixed</button>
+                    <button class="glass-btn primary" id="btnToggleTags">Tags: Off</button>
                     <button class="glass-btn primary" id="btnToggleBackground">Toggle Grid</button>
                     <button class="glass-btn primary" id="btnToggleInvert">Invert Colors</button>
+                    <button class="glass-btn primary" id="btn3DView">3D View</button>
                 </div>
             </div>
             <div class="viewer-area has-grid" id="viewerArea">
@@ -93,9 +123,18 @@
                 </div>
                 <!-- SVG content will be injected here -->
             </div>
+            <div class="viewer-3d-container" id="viewer3DContainer" style="display:none;">
+                <div class="viewer-3d-status" id="viewer3DStatus"></div>
+                <div class="viewer-3d-canvas" id="viewer3DCanvas"></div>
+            </div>
         </main>
     </div>
+    <script src="semantic-map.js"></script>
+    <script src="auto-tagger.js"></script>
     <script src="editor-paper.js"></script>
+    <script src="path-utils.js"></script>
+    <script src="extruder.js"></script>
+    <script type="module" src="viewer-3d.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

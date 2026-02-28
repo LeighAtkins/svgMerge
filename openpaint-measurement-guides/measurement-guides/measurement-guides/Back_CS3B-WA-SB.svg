@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 25.4.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_3" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 653.9 199" style="enable-background:new 0 0 653.9 199;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:none;stroke:#4F4F4F;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;}
+	.st1{fill:none;stroke:#DF6868;stroke-width:2;stroke-miterlimit:10;}
+	.st2{fill:#DF6868;}
+	.st3{fill:#FFFFFF;stroke:#DF6868;stroke-width:2;stroke-miterlimit:10;}
+	.st4{fill:#626F81;}
+	.st5{font-family:'ArialMT';}
+	.st6{font-size:12px;}
+	.st7{fill:#FFFFFF;stroke:#DF6868;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;}
+	.st8{fill:none;stroke:#DF6868;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;}
+</style>
+<g>
+	<polyline class="st0" points="64.2,166.1 66.4,187.4 87,187.4 89.3,166.1 	"/>
+	<polyline class="st0" points="87,187.4 92.9,183.1 95.2,166.1 	"/>
+	<polyline class="st0" points="589.8,166.1 587.5,187.4 567,187.4 564.7,166.1 	"/>
+	<polyline class="st0" points="567,187.4 561,183.1 558.8,166.1 	"/>
+	<polygon class="st0" points="619,35.5 600,166.4 54,166.4 35,35.5 	"/>
+</g>
+<g id="mL1cm">
+	<g>
+		<polyline class="st1" points="38,35.2 50.5,35.2 606,35.2 618.5,35.2 		"/>
+		<polygon class="st2" points="614.2,37.7 620.8,35.2 614.2,32.7 		"/>
+		<polygon class="st2" points="42.3,32.7 35.6,35.2 42.3,37.7 		"/>
+	</g>
+</g>
+<g id="mL2cm">
+	<g>
+		<polyline class="st1" points="55.5,166.8 66.8,166.8 588.2,166.8 599.4,166.8 		"/>
+		<polygon class="st2" points="595.5,169.3 601.5,166.8 595.5,164.3 		"/>
+		<polygon class="st2" points="59.4,164.3 53.4,166.8 59.4,169.3 		"/>
+	</g>
+</g>
+<g id="mJ1cm">
+	<polyline class="st1" points="328.5,163.6 328.5,151.8 328.5,56.7 328.5,38 	"/>
+	<polygon class="st2" points="331,42 328.5,35.7 326,42 	"/>
+	<polygon class="st2" points="326,159.6 328.5,165.8 331,159.6 	"/>
+</g>
+<g id="bL1cm">
+	<rect x="263.1" y="7" class="st3" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 268.1597 19.2894)" class="st4 st5 st6">0000.00</text>
+	<line class="st1" x1="286.4" y1="35.2" x2="286.4" y2="24"/>
+</g>
+<g id="bL2cm">
+	<rect x="263.1" y="158.2" class="st3" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 268.1597 170.5656)" class="st4 st5 st6">0000.00</text>
+</g>
+<g id="bJ1cm">
+	<rect x="263.1" y="100.7" class="st3" width="53.9" height="17"/>
+	<text transform="matrix(1 0 0 1 268.1597 113.0255)" class="st4 st5 st6">0000.00</text>
+	<line class="st1" x1="328.5" y1="109.6" x2="316.9" y2="109.6"/>
+</g>
+<g id="cL1cm">
+	<circle class="st7" cx="286.1" cy="15" r="10"/>
+	<text transform="matrix(1 0 0 1 280.0014 19.3412)" class="st4 st5 st6">L1</text>
+	<line class="st8" x1="286" y1="26.2" x2="286" y2="35"/>
+</g>
+<g id="cL2cm">
+	<circle class="st7" cx="286" cy="148.7" r="10"/>
+	<text transform="matrix(1 0 0 1 279.8604 153.0591)" class="st4 st5 st6">L2</text>
+	<line class="st8" x1="286" y1="159.6" x2="286" y2="166.3"/>
+</g>
+<g id="cJ1cm">
+	<circle class="st7" cx="328.5" cy="109.6" r="10"/>
+	<text transform="matrix(1 0 0 1 322.283 113.4059)" class="st4 st5 st6">J1</text>
+</g>
+</svg>
