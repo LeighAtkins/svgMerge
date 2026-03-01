@@ -256,19 +256,126 @@
         };
     }
 
+    // ========== Extract arm gap from back view SVG ==========
+    // Finds the horizontal gap between left and right arms in the back view.
+    // Returns { leftRatio, rightRatio } as fractions of total width, or null.
+
+    function extractBackArmGap(backSvgEl) {
+        const segments = PathUtils.extractStructureSegments(backSvgEl);
+        if (segments.length === 0) return null;
+
+        const allPts = segments.flat();
+        const bounds = PathUtils.getBounds(allPts);
+        if (bounds.width === 0 || bounds.height === 0) return null;
+
+        // Find the main body outline (widest segment) — it contains arm curves
+        // and a flat bottom edge that defines the inner frame width.
+        let bodySegment = null;
+        let maxWidth = 0;
+        for (const seg of segments) {
+            const sb = PathUtils.getBounds(seg);
+            if (sb.width > maxWidth) {
+                maxWidth = sb.width;
+                bodySegment = seg;
+            }
+        }
+        if (!bodySegment || maxWidth < bounds.width * 0.5) return null;
+
+        // The bottom edge of the body outline (near maxY) spans from the left
+        // arm inner edge to the right arm inner edge. Points near the bottom
+        // that are inset from the outer bounds reveal the arm gap.
+        const bottomThreshold = bounds.maxY - bounds.height * 0.15;
+        const bottomPoints = bodySegment.filter(p => p.y > bottomThreshold);
+
+        if (bottomPoints.length < 2) return null;
+
+        const innerLeft = Math.min(...bottomPoints.map(p => p.x));
+        const innerRight = Math.max(...bottomPoints.map(p => p.x));
+        const innerWidth = innerRight - innerLeft;
+
+        // Inner frame should be meaningfully narrower than the full outline
+        if (innerWidth > bounds.width * 0.95 || innerWidth < bounds.width * 0.3) {
+            console.log('[extruder] Back arm gap: bottom edge not meaningful',
+                'inner:', innerLeft.toFixed(1), '→', innerRight.toFixed(1),
+                'bounds:', bounds.minX.toFixed(1), '→', bounds.maxX.toFixed(1));
+            return null;
+        }
+
+        console.log('[extruder] Back arm gap from bottom edge:',
+            innerLeft.toFixed(1), '→', innerRight.toFixed(1),
+            '(', (innerWidth / bounds.width * 100).toFixed(0), '% of back width)');
+
+        return {
+            leftRatio: (innerLeft - bounds.minX) / bounds.width,
+            rightRatio: (innerRight - bounds.minX) / bounds.width
+        };
+    }
+
     // ========== Per-part extrusion: extrude each part separately ==========
 
-    function extrudePart(segments, bounds, depth, color, zFront) {
+    function extrudePart(segments, bounds, depth, color, zFront, partType) {
         const targetHeight = 100;
         const scaleY = targetHeight / bounds.height;
         const scaleX = scaleY; // uniform
         const centerX = (bounds.minX + bounds.maxX) / 2;
 
-        // Join segments into polygons, then transform to 3D coords
-        const polygons = PathUtils.joinSegments(segments, 3.0);
+        // Split segments at shared interior waypoints, then join into polygons
+        const splitSegs = PathUtils.splitAtSharedPoints(segments, 3.0);
+        let polygons = PathUtils.joinSegments(splitSegs, 3.0);
         if (polygons.length === 0) return null;
 
-        const transformed = polygons.map(poly => poly.map(p => ({
+        // For arms, filter out 2.5D depth-indicator shapes — narrow parallelograms
+        // angled ~30° that show perspective depth in the front view.
+        // We detect these specifically: 4-point polygons with parallel opposing sides
+        // and a skewed (non-vertical) orientation. This preserves legitimate arm shapes
+        // like SA square arms (tall narrow rectangles aligned vertically).
+        if (partType === 'arm-left' || partType === 'arm-right') {
+            polygons = polygons.filter(poly => {
+                if (poly.length < 4 || poly.length > 5) return true; // not a quad, keep it
+                // Use first 4 unique points (poly[4] may duplicate poly[0] for closure)
+                const pts = poly.slice(0, 4);
+                // Check if opposing sides are roughly parallel (parallelogram test)
+                const v1 = { x: pts[1].x - pts[0].x, y: pts[1].y - pts[0].y };
+                const v2 = { x: pts[3].x - pts[2].x, y: pts[3].y - pts[2].y };
+                const v3 = { x: pts[2].x - pts[1].x, y: pts[2].y - pts[1].y };
+                const v4 = { x: pts[0].x - pts[3].x, y: pts[0].y - pts[3].y };
+                function areParallel(a, b) {
+                    const cross = Math.abs(a.x * b.y - a.y * b.x);
+                    const mag = Math.sqrt(a.x*a.x + a.y*a.y) * Math.sqrt(b.x*b.x + b.y*b.y);
+                    return mag > 0 && cross / mag < 0.15; // sin(angle) < 0.15 ≈ <9°
+                }
+                const isParallelogram = areParallel(v1, v2) && areParallel(v3, v4);
+                if (!isParallelogram) return true; // not a parallelogram, keep it
+
+                // It's a parallelogram — check if it's skewed (depth indicator)
+                // vs axis-aligned (legitimate arm shape like SA square arms).
+                // Depth indicators have sides angled significantly from vertical/horizontal.
+                const b = PathUtils.getBounds(pts);
+                const isNarrow = b.width < b.height * 0.35;
+                // Check if the sides are roughly vertical (axis-aligned rectangle/trapezoid)
+                // by seeing if the top and bottom edges have similar x-coordinates
+                const topXs = pts.filter(p => p.y < b.minY + b.height * 0.3).map(p => p.x);
+                const botXs = pts.filter(p => p.y > b.maxY - b.height * 0.3).map(p => p.x);
+                if (topXs.length >= 1 && botXs.length >= 1) {
+                    const topCenter = topXs.reduce((a,b) => a+b, 0) / topXs.length;
+                    const botCenter = botXs.reduce((a,b) => a+b, 0) / botXs.length;
+                    const skew = Math.abs(topCenter - botCenter) / b.height;
+                    // Skew > 0.15 means the shape leans significantly — depth indicator
+                    if (isNarrow && skew > 0.15) {
+                        console.log('[extruder] Filtering depth-indicator parallelogram:',
+                            'skew=' + skew.toFixed(2), 'aspect=' + (b.width/b.height).toFixed(2));
+                        return false;
+                    }
+                }
+                return true; // axis-aligned parallelogram — keep it (e.g. SA arm)
+            });
+            if (polygons.length === 0) return null;
+        }
+
+        // Flatten perspective artifacts before transforming to 3D
+        const flattened = polygons.map(poly => PathUtils.flattenToEnvelope(poly, partType));
+
+        const transformed = flattened.map(poly => poly.map(p => ({
             x: (p.x - centerX) * scaleX,
             y: (bounds.maxY - p.y) * scaleY, // flip SVG Y
             z: 0
@@ -303,7 +410,7 @@
 
     // ========== High-level: Build 3D from SVG elements ==========
 
-    Extruder.buildFromViews = function (frontSvgEl, sideSvgEl) {
+    Extruder.buildFromViews = function (frontSvgEl, sideSvgEl, backSvgEl) {
         const frontSil = PathUtils.extractSilhouette(frontSvgEl);
         const sideSil = sideSvgEl ? PathUtils.extractSilhouette(sideSvgEl) : null;
 
@@ -355,6 +462,10 @@
             const builtParts = [];
 
             for (const [partType, segments] of Object.entries(partRegions)) {
+                // Seat has no useful front-view outline — skip extrusion
+                // Back is handled as a synthetic panel after the loop
+                if (partType === 'seat' || partType === 'back') continue;
+
                 const color = PART_COLORS[partType] || 0x8899aa;
 
                 if (partType === 'legs') {
@@ -389,7 +500,7 @@
                     ]) {
                         if (legGroup.segs.length === 0) continue;
                         for (const pos of legPositions) {
-                            const mesh = extrudePart(legGroup.segs, frontBounds, legThickness, color, pos.zFront);
+                            const mesh = extrudePart(legGroup.segs, frontBounds, legThickness, color, pos.zFront, 'legs');
                             if (mesh) {
                                 mesh.name = 'leg-' + legGroup.side + '-' + pos.name;
                                 group.add(mesh);
@@ -400,17 +511,116 @@
                     continue;
                 }
 
+                // Skip arm-right here — it will be mirrored from arm-left below
+                if (partType === 'arm-right') continue;
+
                 // Non-leg parts: use Z-extent positioning
                 const ext = PART_Z_EXTENTS[partType] || { front: 1.0, rear: 0.0 };
                 const svgDepth = (ext.front - ext.rear) * baseDepth;
                 const zFront = fractionToZ(ext.front);
 
-                const partMesh = extrudePart(segments, frontSil.bounds, svgDepth, color, zFront);
+                const partMesh = extrudePart(segments, frontSil.bounds, svgDepth, color, zFront, partType);
                 if (partMesh) {
                     partMesh.name = partType;
                     group.add(partMesh);
                     builtParts.push(partType);
+
+                    // Mirror arm-left to create arm-right (symmetric rolled arms)
+                    if (partType === 'arm-left') {
+                        const armRight = partMesh.clone();
+                        armRight.name = 'arm-right';
+                        armRight.scale.x = -1;  // mirror across X
+                        group.add(armRight);
+                        builtParts.push('arm-right');
+                    }
                 }
+            }
+
+            // Synthetic back panel: a slab spanning between the arm centers at the rear
+            {
+                const fb = frontSil.bounds;
+                const targetHeight = 100;
+                const sc = targetHeight / fb.height;
+                const cx = (fb.minX + fb.maxX) / 2;
+
+                // Derive back panel width from the back SVG arm gap if available,
+                // otherwise fall back to heuristics from front view arm regions.
+                let backLeft = fb.minX + fb.width * 0.15;  // fallback
+                let backRight = fb.maxX - fb.width * 0.15;
+
+                if (backSvgEl) {
+                    // Extract arm gap directly from back view structure
+                    const gap = extractBackArmGap(backSvgEl);
+                    if (gap) {
+                        // gap.leftRatio/rightRatio are fractions of total back width
+                        // Apply same ratios to front view bounds
+                        backLeft = fb.minX + gap.leftRatio * fb.width;
+                        backRight = fb.minX + gap.rightRatio * fb.width;
+                        console.log('[extruder] Back panel width from back SVG:',
+                            backLeft.toFixed(1), 'to', backRight.toFixed(1));
+                    }
+                } else {
+                    // Heuristic from front arm regions
+                    if (partRegions['arm-left']) {
+                        const armPts = partRegions['arm-left'].flat();
+                        const armBounds = PathUtils.getBounds(armPts);
+                        const isSquareArm = armBounds.width < armBounds.height * 0.3;
+                        backLeft = isSquareArm ? armBounds.maxX
+                            : armPts.reduce((s, p) => s + p.x, 0) / armPts.length;
+                    }
+                    if (partRegions['arm-right']) {
+                        const armPts = partRegions['arm-right'].flat();
+                        const armBounds = PathUtils.getBounds(armPts);
+                        const isSquareArm = armBounds.width < armBounds.height * 0.3;
+                        backRight = isSquareArm ? armBounds.minX
+                            : armPts.reduce((s, p) => s + p.x, 0) / armPts.length;
+                    }
+                }
+
+                // Back panel: from top to bottom of seat area (full height minus legs)
+                const backTop = fb.minY;
+                const backBottom = fb.minY + fb.height * 0.85;
+
+                const backPoly = [
+                    { x: (backLeft - cx) * sc,  y: (fb.maxY - backTop) * sc },
+                    { x: (backRight - cx) * sc, y: (fb.maxY - backTop) * sc },
+                    { x: (backRight - cx) * sc, y: (fb.maxY - backBottom) * sc },
+                    { x: (backLeft - cx) * sc,  y: (fb.maxY - backBottom) * sc }
+                ];
+
+                const backShape = polygonToShape(backPoly);
+                if (backShape) {
+                    const backExt = PART_Z_EXTENTS['back'];
+                    const backDepth = (backExt.front - backExt.rear) * baseDepth * sc;
+                    const backZFront = fractionToZ(backExt.front);
+                    const backGeom = new THREE.ExtrudeGeometry(backShape, {
+                        depth: backDepth,
+                        bevelEnabled: false
+                    });
+                    // Nudge forward slightly to prevent z-fighting with base
+                    backGeom.translate(0, 0, backZFront - backDepth + 0.1);
+                    const backColor = PART_COLORS['back'] || 0x8899aa;
+                    const backMesh = new THREE.Mesh(backGeom,
+                        new THREE.MeshStandardMaterial(partMaterialOpts(backColor)));
+                    backMesh.name = 'back-panel';
+                    group.add(backMesh);
+                    if (!builtParts.includes('back')) builtParts.push('back');
+                }
+            }
+
+            // ---- Debug geometry summary ----
+            const _fb = frontSil.bounds;
+            console.log('[extruder] === 3D Geometry Summary ===');
+            console.log('  Front bounds:', _fb.minX.toFixed(1), '→', _fb.maxX.toFixed(1),
+                        '(w:', _fb.width.toFixed(1), 'h:', _fb.height.toFixed(1), ')');
+            console.log('  Back source:', backSvgEl ? 'back SVG' : 'heuristic');
+            console.log('  Base depth:', baseDepth.toFixed(1), '(' + depthSource + ')');
+            console.log('  Built parts:', builtParts.join(', '));
+            for (const child of group.children) {
+                const box = new THREE.Box3().setFromObject(child);
+                const size = box.getSize(new THREE.Vector3());
+                console.log('    ', child.name,
+                    '- size:', size.x.toFixed(1), '×', size.y.toFixed(1), '×', size.z.toFixed(1));
             }
 
             if (group.children.length > 0) {

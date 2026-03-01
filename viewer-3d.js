@@ -232,7 +232,7 @@ Viewer3D.destroy = function () {
     this.controls = null;
 };
 
-Viewer3D.loadFromViews = async function (frontSvgEl, sideSvgEl) {
+Viewer3D.loadFromViews = async function (frontSvgEl, sideSvgEl, backSvgEl) {
     if (!window.Extruder || !window.PathUtils) {
         console.error('[viewer-3d] Extruder or PathUtils not loaded');
         return { success: false, error: 'Missing dependencies' };
@@ -241,7 +241,7 @@ Viewer3D.loadFromViews = async function (frontSvgEl, sideSvgEl) {
     // Try to load CSG before building (non-blocking if it fails)
     await ensureCSG();
 
-    const result = Extruder.buildFromViews(frontSvgEl, sideSvgEl || null);
+    const result = Extruder.buildFromViews(frontSvgEl, sideSvgEl || null, backSvgEl || null);
     if (!result) {
         return { success: false, error: 'No structure found in SVG' };
     }

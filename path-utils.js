@@ -27,6 +27,8 @@
         let currentSegment = [];
         let cx = 0, cy = 0; // current point
         let sx = 0, sy = 0; // subpath start
+        let lastCp2x = 0, lastCp2y = 0; // last cubic control point 2 (for S/s reflection)
+        let lastCmd = ''; // previous command type
         let i = 0;
 
         function nextNum() {
@@ -118,11 +120,12 @@
                         const x1 = nextNum(), y1 = nextNum();
                         const x2 = nextNum(), y2 = nextNum();
                         const x3 = nextNum(), y3 = nextNum();
-                        // Linearize cubic bezier
                         const pts = sampleCubic(cx, cy, x1, y1, x2, y2, x3, y3, 16);
                         for (let p = 1; p < pts.length; p++) currentSegment.push(pts[p]);
+                        lastCp2x = x2; lastCp2y = y2;
                         cx = x3; cy = y3;
                     }
+                    lastCmd = 'C';
                     break;
                 }
                 case 'c': {
@@ -133,30 +136,40 @@
                         const x3 = cx + dx, y3 = cy + dy;
                         const pts = sampleCubic(cx, cy, x1, y1, x2, y2, x3, y3, 16);
                         for (let p = 1; p < pts.length; p++) currentSegment.push(pts[p]);
+                        lastCp2x = x2; lastCp2y = y2;
                         cx = x3; cy = y3;
                     }
+                    lastCmd = 'C';
                     break;
                 }
                 case 'S': {
                     while (i < tokens.length && tokens[i].type === 'num') {
-                        // Reflect previous control point (simplified: use current point)
+                        // Reflect previous cp2 across current point; fall back to current point
+                        const rx1 = (lastCmd === 'C' || lastCmd === 'S') ? 2 * cx - lastCp2x : cx;
+                        const ry1 = (lastCmd === 'C' || lastCmd === 'S') ? 2 * cy - lastCp2y : cy;
                         const x2 = nextNum(), y2 = nextNum();
                         const x3 = nextNum(), y3 = nextNum();
-                        const pts = sampleCubic(cx, cy, cx, cy, x2, y2, x3, y3, 16);
+                        const pts = sampleCubic(cx, cy, rx1, ry1, x2, y2, x3, y3, 16);
                         for (let p = 1; p < pts.length; p++) currentSegment.push(pts[p]);
+                        lastCp2x = x2; lastCp2y = y2;
                         cx = x3; cy = y3;
                     }
+                    lastCmd = 'S';
                     break;
                 }
                 case 's': {
                     while (i < tokens.length && tokens[i].type === 'num') {
+                        const rx1 = (lastCmd === 'C' || lastCmd === 'S') ? 2 * cx - lastCp2x : cx;
+                        const ry1 = (lastCmd === 'C' || lastCmd === 'S') ? 2 * cy - lastCp2y : cy;
                         const x2 = cx + nextNum(), y2 = cy + nextNum();
                         const dx = nextNum(), dy = nextNum();
                         const x3 = cx + dx, y3 = cy + dy;
-                        const pts = sampleCubic(cx, cy, cx, cy, x2, y2, x3, y3, 16);
+                        const pts = sampleCubic(cx, cy, rx1, ry1, x2, y2, x3, y3, 16);
                         for (let p = 1; p < pts.length; p++) currentSegment.push(pts[p]);
+                        lastCp2x = x2; lastCp2y = y2;
                         cx = x3; cy = y3;
                     }
+                    lastCmd = 'S';
                     break;
                 }
                 case 'Q': {
@@ -210,6 +223,10 @@
                     }
                     break;
                 }
+            }
+            // Track last command for S/s reflection (only C/c/S/s are relevant)
+            if (cmd !== 'C' && cmd !== 'c' && cmd !== 'S' && cmd !== 's') {
+                lastCmd = cmd.toUpperCase();
             }
         }
         if (currentSegment.length > 0) segments.push(currentSegment);
@@ -311,6 +328,74 @@
         return segments;
     };
 
+    // ========== Split segments at shared interior waypoints ==========
+    // If segment A passes through a point that is the endpoint of segment B,
+    // split A at that point so joinSegments can merge them via endpoint matching.
+
+    PathUtils.splitAtSharedPoints = function (segments, tolerance) {
+        if (typeof tolerance === 'undefined') tolerance = 2.0;
+        if (segments.length < 2) return segments;
+
+        function dist(a, b) {
+            const dx = a.x - b.x, dy = a.y - b.y;
+            return Math.sqrt(dx * dx + dy * dy);
+        }
+
+        // Collect all segment endpoints
+        const endpoints = [];
+        for (let i = 0; i < segments.length; i++) {
+            const seg = segments[i];
+            endpoints.push(seg[0]);
+            endpoints.push(seg[seg.length - 1]);
+        }
+
+        // For each segment, check if any endpoint from another segment matches
+        // an interior point. If so, split at that point.
+        let result = segments.map(s => s.map(p => ({ x: p.x, y: p.y })));
+        let changed = true;
+
+        while (changed) {
+            changed = false;
+            const nextResult = [];
+
+            for (let i = 0; i < result.length; i++) {
+                const seg = result[i];
+                let splitIdx = -1;
+
+                // Check interior points (skip first and last)
+                for (let k = 1; k < seg.length - 1; k++) {
+                    for (const ep of endpoints) {
+                        if (dist(seg[k], ep) < tolerance) {
+                            // Check this isn't already an endpoint of this segment
+                            if (dist(seg[0], ep) < tolerance || dist(seg[seg.length - 1], ep) < tolerance) {
+                                continue;
+                            }
+                            splitIdx = k;
+                            break;
+                        }
+                    }
+                    if (splitIdx >= 0) break;
+                }
+
+                if (splitIdx >= 0) {
+                    // Split into two sub-segments
+                    const seg1 = seg.slice(0, splitIdx + 1);
+                    const seg2 = seg.slice(splitIdx);
+                    nextResult.push(seg1, seg2);
+                    // Add the new endpoints for subsequent splits
+                    endpoints.push(seg[splitIdx]);
+                    changed = true;
+                } else {
+                    nextResult.push(seg);
+                }
+            }
+
+            result = nextResult;
+        }
+
+        return result;
+    };
+
     // ========== Join segments into closed polygons ==========
 
     PathUtils.joinSegments = function (segments, tolerance) {
@@ -394,6 +479,69 @@
         }
         return { minX, minY, maxX, maxY, width: maxX - minX, height: maxY - minY };
     };
+
+    // ========== Flatten 2.5D perspective to outer envelope ==========
+    // Computes the convex hull of the polygon to strip interior concavities
+    // caused by oblique-projection diagonals, producing a smooth outer boundary.
+
+    function convexHull(points) {
+        // Andrew's monotone chain — sort by X then Y, build lower+upper hull
+        const pts = points.slice().sort((a, b) => a.x - b.x || a.y - b.y);
+        if (pts.length <= 2) return pts;
+
+        function cross(O, A, B) {
+            return (A.x - O.x) * (B.y - O.y) - (A.y - O.y) * (B.x - O.x);
+        }
+
+        const lower = [];
+        for (const p of pts) {
+            while (lower.length >= 2 && cross(lower[lower.length-2], lower[lower.length-1], p) <= 0)
+                lower.pop();
+            lower.push(p);
+        }
+        const upper = [];
+        for (let i = pts.length - 1; i >= 0; i--) {
+            const p = pts[i];
+            while (upper.length >= 2 && cross(upper[upper.length-2], upper[upper.length-1], p) <= 0)
+                upper.pop();
+            upper.push(p);
+        }
+        // Remove last point of each half (duplicate of other half's first)
+        return lower.slice(0, -1).concat(upper.slice(0, -1));
+    }
+
+    PathUtils.flattenToEnvelope = function (polygon, partType) {
+        if (!polygon || polygon.length < 3) return polygon;
+
+        // Seat and back have intentional concavities — don't flatten
+        if (partType === 'seat' || partType === 'back') return polygon;
+
+        const bounds = PathUtils.getBounds(polygon);
+        if (bounds.width < 5 || bounds.height < 5) return polygon;
+
+        const originalArea = Math.abs(polygonArea(polygon));
+        if (originalArea < 100) return polygon;
+
+        const hull = convexHull(polygon);
+
+        const hullArea = Math.abs(polygonArea(hull));
+        const areaRatio = hullArea / originalArea;
+
+        // If hull is more than 50% bigger, the original had real concavities
+        // we should preserve (C-shaped arms, seat gaps).
+        if (areaRatio > 1.5) return polygon;
+
+        return hull;
+    };
+
+    // Shoelace formula for signed polygon area
+    function polygonArea(pts) {
+        let area = 0;
+        for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+            area += (pts[j].x + pts[i].x) * (pts[j].y - pts[i].y);
+        }
+        return area / 2;
+    }
 
     // ========== Detect internal horizontal lines (seat dividers) ==========
 
@@ -552,11 +700,11 @@
                 tag = 'legs';
             }
             // Arm-left: positioned at the left extreme
-            else if (relLeft < 0.15 && relRight < 0.4 && relHeight > 0.1) {
+            else if (relLeft < 0.15 && relRight < 0.45 && relHeight > 0.1) {
                 tag = 'arm-left';
             }
             // Arm-right: positioned at the right extreme
-            else if (relRight > 0.85 && relLeft > 0.6 && relHeight > 0.1) {
+            else if (relRight > 0.85 && relLeft > 0.55 && relHeight > 0.1) {
                 tag = 'arm-right';
             }
             // Seat: wide element in the middle vertical zone
@@ -571,14 +719,17 @@
             if (tag) {
                 parts[tag].push(seg);
             } else {
-                // Unclassified segments go to the closest plausible part
-                // Default to 'seat' for mid-region elements
-                if (relCenterY > 0.3 && relCenterY < 0.7) {
-                    parts['seat'].push(seg);
-                } else if (relCenterY <= 0.3) {
+                // Unclassified segments: assign to nearest plausible part
+                if (relCenterY <= 0.3) {
                     parts['back'].push(seg);
-                } else {
+                } else if (relCenterY > 0.7) {
                     parts['base'].push(seg);
+                } else if (relCenterX < 0.4) {
+                    parts['arm-left'].push(seg);
+                } else if (relCenterX > 0.6) {
+                    parts['arm-right'].push(seg);
+                } else {
+                    parts['seat'].push(seg);
                 }
             }
         }

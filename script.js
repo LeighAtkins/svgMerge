@@ -927,6 +927,12 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        // Gate: isometric models (with -L or -R suffix) are not supported yet
+        if (/-[LR]$/.test(parsed.model)) {
+            viewer3DStatus.innerHTML = '<span class="warning">3D view not yet supported for isometric models (L/R variants)</span>';
+            return;
+        }
+
         const viewFiles = getViewFilenames(parsed.model);
         const allFiles = getAllFiles();
         const hasFront = allFiles.includes(viewFiles.front);
@@ -945,6 +951,7 @@ document.addEventListener('DOMContentLoaded', () => {
                        : hasBack  ? await fetchSvgElement(viewFiles.back)
                        : null;
         const sideSvg = hasSide ? await fetchSvgElement(viewFiles.side) : null;
+        const backSvg = (hasBack && hasFront) ? await fetchSvgElement(viewFiles.back) : null;
 
         if (!frontSvg && !sideSvg) {
             viewer3DStatus.innerHTML = '<span class="warning">Could not load SVG views</span>';
@@ -970,7 +977,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Small delay to let the status update render
         await new Promise(r => setTimeout(r, 50));
 
-        const result = await Viewer3D.loadFromViews(primarySvg, secondarySvg);
+        const result = await Viewer3D.loadFromViews(primarySvg, secondarySvg, backSvg);
 
         if (!result.success) {
             viewer3DStatus.innerHTML = '<span class="warning">' + result.error + '</span>';
